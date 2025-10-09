@@ -1,14 +1,14 @@
 import './App.css'
 import '@mantine/core/styles.css';
-import Auth from './components/Auth.tsx'
 import {MantineProvider} from '@mantine/core'
+import MainAppShell from './components/MainAppShell.tsx';
 
 
 function App() {
 
   return (
     <MantineProvider>
-      <Auth />
+      <MainAppShell />
     </MantineProvider>
   )
 }
