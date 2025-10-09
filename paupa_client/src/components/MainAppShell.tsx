@@ -2,10 +2,6 @@ import {
     AppShell,
     Group,
     Burger,
-    Text,
-    Button,
-    useMantineColorScheme,
-    useComputedColorScheme
 } from '@mantine/core'
 
 import {
@@ -13,36 +9,35 @@ import {
 } from '@mantine/hooks'
 
 import ThemeButton from './ThemeButton';
+import { useState } from 'react';
 
-export default function MainAppShell() {
+
+interface MainAppShellProps {
+    children : React.ReactNode
+    hasNavbar?: boolean
+}
+
+export default function MainAppShell({children, hasNavbar=true} : MainAppShellProps) {
 
     const [opened, { toggle }] = useDisclosure();
-
-    const {toggleColorScheme} = useMantineColorScheme();
+    const [navbarEnabled, setNavbarEnabled] = useState<boolean>(hasNavbar);
 
     return (
         <AppShell
         header={{ height: 60 }}
-        navbar={{ width: 300, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+        navbar={{ width: 300, breakpoint: 'sm', collapsed: { mobile: !opened || !navbarEnabled, desktop: !navbarEnabled} }}
         padding="md"
         >
-        <AppShell.Header >
-            <Group h="100%" px="md" justify="space-between">
-                <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-                <div>MyPaupaApp</div>
-                <Group>
-                    <ThemeButton />
+            <AppShell.Header >
+                <Group h="100%" px="md" justify="space-between">
+                    <Burger hidden={!navbarEnabled} opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+                    <div>MyPaupaApp</div>
+                    <Group>
+                        <ThemeButton />
+                    </Group>
                 </Group>
-            </Group>
-        </AppShell.Header>
-        <AppShell.Navbar p="md">
-            Navbar is collapsed on mobile at sm breakpoint. At that point it is no longer offset by
-            padding in the main element and it takes the full width of the screen when opened.
-        </AppShell.Navbar>
-        <AppShell.Main>
-            <Text>This is the main section, your app content here.</Text>
-            <Text>Layout used in most cases – Navbar and Header with fixed position</Text>
-        </AppShell.Main>
+            </AppShell.Header>
+            {children}
         </AppShell>
     )
 }

@@ -8,7 +8,7 @@ function App() {
 
   return (
     <MantineProvider>
-      <MainAppShell />
+      
     </MantineProvider>
   )
 }
