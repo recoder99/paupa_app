@@ -14,16 +14,25 @@ import {
 
 import {
   hasLength,
-  useForm
+  isNotEmpty,
+  matchesField,
+  useForm,
 } from '@mantine/form'
 
 export const Route = createFileRoute('/register')({
   component: RouteComponent,
 })
 
+function checkExistingUsername(username : string)
+{
+  if (username === 'test') return true; //For testing purposes
+}
+
 function RouteComponent() {
 
+
   const form = useForm({
+    validateInputOnChange: true,
     initialValues: {
       username: '',
       password: '',
@@ -33,56 +42,80 @@ function RouteComponent() {
       phoneNumber: '',
     },
 
+    //Form Validation
     validate: {
-      username: (value) => (value.length <= 2),
+      username: (value : string) => (value.length < 4 || /\s/.test(value) ? 'must be greater than 5 characters and have no whitespaces' 
+      : (checkExistingUsername(value)) ? 'Username already exist' : null),
       password: hasLength({min:8}, 'must have 8 characters'),
+      password2: matchesField('password', 'password does not match'),
+      firstName: isNotEmpty('This field is required'),
+      lastName: isNotEmpty('This field is required'),
+      phoneNumber: (value : string) => (!(/\+([0-9])*/.test(value)) || value.length < 4? 'must be a phone number' : null),
     }
   })
+
+  const submitForm = (value : any) => {
+    console.log(value);
+  }
 
   return (
     <>
     <MainAppShell hasNavbar={false}>
         <AppShell.Main>
-          <Stack>
-            <Title>Create Account</Title>
-            <Fieldset
-            legend='Account Information'
-            >
-              <TextInput
-              label='Username'
-              placeholder='jdelacruz56'
-              />
-              <PasswordInput
-              label='Password'
-              placeholder='Must be whatever'
-              />
-              <PasswordInput
-              label='Re-type Password'
-              placeholder='Must be the same as above'
-              />
-            </Fieldset>
+          <form onSubmit={form.onSubmit(submitForm)}>
+            <Stack>
+              <Title>Create Account</Title>
+              <Fieldset
+              legend='Account Information'
+              >
+                <TextInput
+                label='Username'
+                placeholder='jdelacruz56'
+                key={form.key('username')}
+                {...form.getInputProps('username')}
+                />
+                <PasswordInput
+                label='Password'
+                placeholder='Must be whatever'
+                key={form.key('password')}
+                {...form.getInputProps('password')}
+                />
+                <PasswordInput
+                label='Re-type Password'
+                placeholder='Must be the same as above'
+                key={form.key('password2')}
+                {...form.getInputProps('password2')}
+                />
+              </Fieldset>
 
-            <Fieldset
-            legend='Personal Information'
-            >
-              <TextInput
-              label='First Name'
-              placeholder='Juan'
+              <Fieldset
+              legend='Personal Information'
+              >
+                <TextInput
+                label='First Name'
+                placeholder='Juan'
+                key={form.key('firstName')}
+                {...form.getInputProps('firstName')}
+                />
+                <TextInput
+                label='Last Name'
+                placeholder='Dela Cruz'
+                key={form.key('lastName')}
+                {...form.getInputProps('lastName')}
+                />
+                <TextInput
+                label='Phone Number'
+                placeholder='+131233848392'
+                key={form.key('phoneNumber')}
+                {...form.getInputProps('phoneNumber')}
+                />
+              </Fieldset>
+              <Checkbox
+              label='I agree to the Terms and Conditions'
               />
-              <TextInput
-              label='Last Name'
-              placeholder='Dela Cruz'
-              />
-              <TextInput
-              label='Phone Number'
-              placeholder='+131233848392'
-              />
-            </Fieldset>
-            <Checkbox
-            label='I agree to the Terms and Conditions'
-            />
-            <Button>Sign up</Button>
-          </Stack>
+              <Button type='submit'>Sign up</Button>
+            </Stack>
+          </form>
         </AppShell.Main>
     </MainAppShell>
     </>
