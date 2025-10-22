@@ -1,26 +1,26 @@
-use serde_json::Deserialize;
+use serde::Deserialize;
 
 #[derive(Deserialize)]
-struct User {
-    username : String,
-    password : String
+pub struct User {
+    pub username : String,
+    pub password : String
 }
 
 #[derive(Deserialize)]
-struct PersonalInformation {
-    first_name : String,
-    last_name : String,
-    phone_number : String,
+pub struct PersonalInformation {
+    pub first_name : String,
+    pub last_name : String,
+    pub phone_number : String,
 }
 
 #[derive(Deserialize)]
-struct CreateUser {
-    user_info : User,
-    personal_info : PersonalInformation,
+pub struct CreateUser {
+    pub user_info : User,
+    pub personal_info : PersonalInformation,
 }
 
 #[derive(Deserialize)]
-struct Request <T> {
-    payload: T,
-    csrf_token: String,
+pub struct Request <T> {
+    pub payload: T,
+    pub csrf_token: String,
 }

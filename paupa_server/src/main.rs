@@ -1,10 +1,14 @@
 use std::sync::Arc;
-
 use axum::{
-    extract::{Json, State}, routing::{get, post}, Error, Router
+    extract::{Json, State}, routing::{get, post}, Error, Router,
+    response::{AppendHeaders, IntoResponse},
+    http::header::SET_COOKIE,
 };
+
+mod structs;
 mod csrf_module;
 mod database;
+
 
 use csrf_module:: {
     Csrf,
@@ -12,45 +16,24 @@ use csrf_module:: {
 use axum_macros:: {
     debug_handler
 };
-use serde::Deserialize;
+
 use serde_json::Value;
-use crate::csrf_module::Token;
+use crate::{csrf_module::Token, database::Database};
+
+use structs::*;
 
 struct AppState {
-    csrf_instance: Csrf
+    csrf_instance: Csrf,
+    database: Database
 }
 
-#[derive(Deserialize)]
-struct User {
-    username : String,
-    password : String
-}
-
-#[derive(Deserialize)]
-struct PersonalInformation {
-    first_name : String,
-    last_name : String,
-    phone_number : String,
-}
-
-#[derive(Deserialize)]
-struct CreateUser {
-    user_info : User,
-    personal_info : PersonalInformation,
-}
-
-#[derive(Deserialize)]
-struct Request <T> {
-    payload: T,
-    csrf_token: String,
-}
 
 #[tokio::main]
 async fn main() {
-
     let appstate = Arc::new(AppState {
         csrf_instance : csrf_module::Token::new(),
-    });
+        database: database::Database::new().await.unwrap()
+    });    
 
     // build our application with a single router
     let app = Router::new()
@@ -58,6 +41,7 @@ async fn main() {
         // .route("/csrfcheck", post(csrf_token_verify))
         .route("/csrf", get(csrf_token_request))
         .route("/test", post(json_test))
+        .route("/login", post(login))
         .with_state(appstate);
         
     // run our app with hyper, listening globally on port 3000
@@ -70,8 +54,24 @@ async fn invalid_get() -> &'static str {
     "You're not supposed to be here. What are you doing?\nここに入るべきではない。何してるの？"
 }
 
-async fn register(Json(payload) : Json<CreateUser>) -> &'static str {
-       "test"
+async fn register(State(state) : State<Arc<AppState>>,
+                Json(payload) : Json<Request<CreateUser>>) -> &'static str {
+
+    let dbquery = state.database.register(payload.payload);
+    if dbquery.await.is_err() {
+         return "Failed registering user";
+    }
+    "user successfully registered"
+}
+
+async fn login(State(state) : State<Arc<AppState>>, Json(payload) : Json<Request<User>>) -> &'static str {
+    println!("test line 66");
+    let auth_res = state.database.authenticate_user(payload.payload);
+
+    if auth_res.await.is_err(){
+        return "invalid login credential"
+    }
+    "user authenticated"
 }
 
 async fn csrf_token_request(State(state) : State<Arc<AppState>>) -> String {
