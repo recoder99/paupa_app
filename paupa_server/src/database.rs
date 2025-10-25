@@ -1,7 +1,6 @@
 use std::{fmt::Debug, str::FromStr};
 
 use argon2::{password_hash::{self, PasswordHashString, Salt}, Argon2, PasswordHasher};
-use axum::http::Error;
 use crypto::common::rand_core::OsRng;
 use sqlx::{postgres::PgPoolOptions, query_as, Pool, Postgres};
 use crate::structs::*;

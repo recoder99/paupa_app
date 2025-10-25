@@ -1,16 +1,17 @@
 use std::sync::Arc;
 use axum::{
-    extract::{Json, State}, routing::{get, post}, Error, Router,
-    response::{AppendHeaders, IntoResponse},
-    http::header::SET_COOKIE,
+    extract::{Json, State}, http::{self, header::SET_COOKIE}, response::{AppendHeaders, IntoResponse}, routing::{get, post}, Error, Router
 };
+use axum_extra::extract::cookie;
+use serde::de::value;
+use tower_cookies::{cookie::Expiration, Cookie, CookieManagerLayer, Cookies};
 
 mod structs;
-mod csrf_module;
+mod csrf;
 mod database;
 
 
-use csrf_module:: {
+use csrf:: {
     Csrf,
 };
 use axum_macros:: {
@@ -18,7 +19,7 @@ use axum_macros:: {
 };
 
 use serde_json::Value;
-use crate::{csrf_module::Token, database::Database};
+use crate::{database::Database};
 
 use structs::*;
 
@@ -31,18 +32,19 @@ struct AppState {
 #[tokio::main]
 async fn main() {
     let appstate = Arc::new(AppState {
-        csrf_instance : csrf_module::Token::new(),
+        csrf_instance : csrf::Csrf::new("test_key_12345".to_string()),
         database: database::Database::new().await.unwrap()
     });    
 
     // build our application with a single router
     let app = Router::new()
         .route("/", get(invalid_get).post(register))
-        // .route("/csrfcheck", post(csrf_token_verify))
-        .route("/csrf", get(csrf_token_request))
+        .route("/csrfcheck", get(csrf_token_check))
+        // .route("/csrf", get(csrf_token_request))
         .route("/test", post(json_test))
         .route("/login", post(login))
-        .with_state(appstate);
+        .with_state(appstate)
+        .layer(CookieManagerLayer::new());
         
     // run our app with hyper, listening globally on port 3000
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
@@ -64,19 +66,46 @@ async fn register(State(state) : State<Arc<AppState>>,
     "user successfully registered"
 }
 
-async fn login(State(state) : State<Arc<AppState>>, Json(payload) : Json<Request<User>>) -> &'static str {
-    println!("test line 66");
+async fn login(State(state) : State<Arc<AppState>>,
+    cookie: Cookies,
+    Json(payload) : Json<Request<User>>) -> &'static str {
+
+    
     let auth_res = state.database.authenticate_user(payload.payload);
 
     if auth_res.await.is_err(){
         return "invalid login credential"
     }
-    "user authenticated"
+    
+    let token = state.csrf_instance.generate("test_id".to_string());
+
+    if token.is_err() {
+        return "something failed in csrf";
+    }
+
+    let token_res = token.unwrap();
+
+    cookie.add(Cookie::new("csrf_token", token_res.clone()));
+
+    let csrf_cookie_builder = Cookie::build(Cookie::new("csrf_cookie", token_res.clone()))
+        .http_only(true);
+    
+    cookie.add(csrf_cookie_builder.build());
+    ""
 }
 
-async fn csrf_token_request(State(state) : State<Arc<AppState>>) -> String {
-    let token = state.csrf_instance.get();
-    token
+async fn csrf_token_check(State(state) : State<Arc<AppState>>, cookie: Cookies) ->&'static str {
+    let csrf_token = cookie.get("csrf_token");
+    if csrf_token.is_none() {
+        return "no csrf token found";
+    }
+
+    let validity = state.csrf_instance.validate(csrf_token.unwrap().value().to_string(), "test_id".to_string());
+    if validity.is_err() {
+        return "invalid csrf"
+    }
+
+    "csrf valid"
 }
 
 #[debug_handler]
