@@ -1,13 +1,20 @@
 use std::{fmt::Debug, str::FromStr};
 
 use argon2::{password_hash::{self, PasswordHashString, Salt}, Argon2, PasswordHasher};
+use base64::{prelude::BASE64_STANDARD_NO_PAD, Engine};
+use ::chrono::{Days, Utc};
 use crypto::common::rand_core::OsRng;
-use sqlx::{postgres::PgPoolOptions, query_as, Pool, Postgres};
+use rand::Rng;
+use sqlx::{postgres::PgPoolOptions, query_as, Pool, Postgres, types::chrono};
 use crate::structs::*;
 use password_hash::{PasswordHash, PasswordVerifier};
 
+pub struct Session {
+    pub id: String,
+    pub expiry: chrono::DateTime<Utc>
+}
 pub struct Database {
-    pool : Pool<Postgres>,
+    pool : Pool<Postgres>
 }
 
 impl Database {
@@ -54,16 +61,16 @@ impl Database {
             INSERT INTO phone_number (user_id, phone_number) VALUES ($1, $2)
             ", res_init.user_id, info.personal_info.phone_number
         ).execute(&self.pool).await?;
-        
+
         Ok(())
     }
     
 
-    pub async fn authenticate_user(&self, user : User) -> Result<(), sqlx::Error>
+    pub async fn authenticate_user(&self, user : User) -> Result<Session, sqlx::Error>
     {
         let query = sqlx::query!(
             "
-            SELECT username, password FROM users WHERE username=$1
+            SELECT user_id, username, password FROM users WHERE username=$1
             ", user.username)
             .fetch_one(&self.pool).await?;
 
@@ -81,6 +88,33 @@ impl Database {
             println!("Password does not match");
             return Err(sqlx::Error::RowNotFound)
         }
-        Ok(())
+
+        //create session Id
+        let mut rng = rand::rng();
+        let raw_session_id = rng.random::<[u8;32]>();
+        let sid_str = BASE64_STANDARD_NO_PAD.encode(raw_session_id.as_slice());
+        
+        //store session id to database given user
+
+        let now_utc = Utc::now();
+        let expiry_utc = now_utc.checked_add_days(Days::new(1));
+        sqlx:: query!(
+            "
+            INSERT INTO session (user_id, session_id, is_active, expires)
+            VALUES ($1, $2, $3, $4);
+            ",
+            query.user_id,
+            sid_str.clone(),
+            true,
+            expiry_utc
+        ).fetch_one(&self.pool).await?;
+
+        let new_session = Session {
+            id : sid_str,
+            expiry : expiry_utc.expect("it just add days wtf")
+        };
+        Ok(new_session)
     }
+
+
 }

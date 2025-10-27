@@ -1,10 +1,9 @@
-use std::sync::Arc;
+use std::{sync::Arc};
 use axum::{
     extract::{Json, State}, http::{self, header::SET_COOKIE}, response::{AppendHeaders, IntoResponse}, routing::{get, post}, Error, Router
 };
-use axum_extra::extract::cookie;
-use serde::de::value;
-use tower_cookies::{cookie::Expiration, Cookie, CookieManagerLayer, Cookies};
+
+use tower_cookies::{cookie::{Expiration}, Cookie, CookieManagerLayer, Cookies};
 
 mod structs;
 mod csrf;
@@ -25,7 +24,7 @@ use structs::*;
 
 struct AppState {
     csrf_instance: Csrf,
-    database: Database
+    database: Database,
 }
 
 
@@ -66,18 +65,22 @@ async fn register(State(state) : State<Arc<AppState>>,
     "user successfully registered"
 }
 
+
+#[debug_handler]
 async fn login(State(state) : State<Arc<AppState>>,
     cookie: Cookies,
     Json(payload) : Json<Request<User>>) -> &'static str {
 
     
-    let auth_res = state.database.authenticate_user(payload.payload);
+    let auth_res = state.database.authenticate_user(payload.payload).await;
 
-    if auth_res.await.is_err(){
+    if auth_res.is_err(){
         return "invalid login credential"
     }
     
-    let token = state.csrf_instance.generate("test_id".to_string());
+    let session_id = auth_res.unwrap();
+
+    let token = state.csrf_instance.generate(session_id.id.clone());
 
     if token.is_err() {
         return "something failed in csrf";
@@ -91,6 +94,14 @@ async fn login(State(state) : State<Arc<AppState>>,
         .http_only(true);
     
     cookie.add(csrf_cookie_builder.build());
+
+
+    let session_cookie_builder= Cookie::build(Cookie::new("session_id", session_id.id))
+        .http_only(true)
+        .expires(Expiration::Session);
+
+    cookie.add(session_cookie_builder.build());
+
     ""
 }
 
@@ -108,7 +119,7 @@ async fn csrf_token_check(State(state) : State<Arc<AppState>>, cookie: Cookies) 
     "csrf valid"
 }
 
-#[debug_handler]
+
 async fn json_test(Json(payload) : Json<Value>) {
     let string_payload = payload.to_string();
 
