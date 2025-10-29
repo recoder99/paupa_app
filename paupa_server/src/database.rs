@@ -9,6 +9,8 @@ use sqlx::{postgres::PgPoolOptions, query_as, Pool, Postgres, types::chrono};
 use crate::structs::*;
 use password_hash::{PasswordHash, PasswordVerifier};
 
+
+#[derive(Debug)]
 pub struct Session {
     pub id: String,
     pub expiry: chrono::DateTime<Utc>
@@ -89,16 +91,24 @@ impl Database {
             return Err(sqlx::Error::RowNotFound)
         }
 
+        let raw_session_id : [u8;32];
+
+        {
+            let mut rng = rand::rng();
+            raw_session_id = rng.random::<[u8;32]>();
+        }
+
         //create session Id
-        let mut rng = rand::rng();
-        let raw_session_id = rng.random::<[u8;32]>();
+        
         let sid_str = BASE64_STANDARD_NO_PAD.encode(raw_session_id.as_slice());
         
         //store session id to database given user
 
         let now_utc = Utc::now();
         let expiry_utc = now_utc.checked_add_days(Days::new(1));
-        sqlx:: query!(
+        
+        
+        sqlx::query!(
             "
             INSERT INTO session (user_id, session_id, is_active, expires)
             VALUES ($1, $2, $3, $4);
@@ -107,7 +117,7 @@ impl Database {
             sid_str.clone(),
             true,
             expiry_utc
-        ).fetch_one(&self.pool).await?;
+        ).execute(&self.pool).await?;
 
         let new_session = Session {
             id : sid_str,
@@ -116,5 +126,35 @@ impl Database {
         Ok(new_session)
     }
 
+    pub async fn logout_user(&self, session_id : String) -> Result<(), sqlx::Error> {
+        let query = sqlx::query!(
+            "
+            UPDATE session
+            SET is_active = false
+            WHERE session_id = $1;
+            ", session_id
+        ).execute(&self.pool).await;
 
+        if query.is_err() {
+            println!("cannot find the session_id in database");
+            return Err(query.unwrap_err());
+        }
+
+        Ok(())
+    }
+
+    pub async fn verify_session (&self, session_id : String) -> Result<(), sqlx::Error> {
+        let query = sqlx::query!(
+            "
+            SELECT session_id FROM session WHERE session_id=$1;
+            ", session_id
+        ).fetch_one(&self.pool).await;
+
+        if query.is_err() {
+            println!("Session_id not found in the database");
+            return Err(query.unwrap_err())
+        }
+        
+        Ok(())
+    }
 }

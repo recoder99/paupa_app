@@ -40,6 +40,7 @@ async fn main() {
         .route("/", get(invalid_get).post(register))
         .route("/csrfcheck", get(csrf_token_check))
         // .route("/csrf", get(csrf_token_request))
+        .route("/logout", get(logout))
         .route("/test", post(json_test))
         .route("/login", post(login))
         .with_state(appstate)
@@ -75,7 +76,8 @@ async fn login(State(state) : State<Arc<AppState>>,
     let auth_res = state.database.authenticate_user(payload.payload).await;
 
     if auth_res.is_err(){
-        return "invalid login credential"
+        println!("{}", auth_res.unwrap_err().to_string());
+        return "invalid login credential";
     }
     
     let session_id = auth_res.unwrap();
@@ -102,7 +104,28 @@ async fn login(State(state) : State<Arc<AppState>>,
 
     cookie.add(session_cookie_builder.build());
 
-    ""
+    "user authenticated"
+}
+
+async fn logout(State(state) : State<Arc<AppState>>, cookie: Cookies) -> &'static str {
+
+    let get_session_id = cookie.get("session_id");
+
+    if get_session_id.is_none() {
+        return "no session_id found in cookie";
+    }
+
+    let session_id_cookie = get_session_id.unwrap();
+
+    //queries to the database to flag session_id as not
+    let logout_res = state.database.logout_user(session_id_cookie.value().to_string()).await;
+
+    if logout_res.is_err() {
+        println!("db either can't found the session_id or is not active");
+        return "logout_error"
+    }
+
+    "user logged out"
 }
 
 async fn csrf_token_check(State(state) : State<Arc<AppState>>, cookie: Cookies) ->&'static str {
