@@ -2,8 +2,11 @@ use std::{sync::Arc};
 use axum::{
     extract::{Json, State}, http::{self, header::SET_COOKIE}, response::{AppendHeaders, IntoResponse}, routing::{get, post}, Error, Router
 };
-
+use http::{
+    Method
+};
 use tower_cookies::{cookie::{Expiration}, Cookie, CookieManagerLayer, Cookies};
+use tower::ServiceBuilder;
 
 mod structs;
 mod csrf;
@@ -18,6 +21,7 @@ use axum_macros:: {
 };
 
 use serde_json::Value;
+use tower_http::cors::{Any, CorsLayer};
 use crate::{database::Database};
 
 use structs::*;
@@ -33,18 +37,27 @@ async fn main() {
     let appstate = Arc::new(AppState {
         csrf_instance : csrf::Csrf::new("test_key_12345".to_string()),
         database: database::Database::new().await.unwrap()
-    });    
+    });
+
+    let cors = CorsLayer::new()
+        .allow_methods([Method::GET, Method::POST])
+        .allow_headers(Any)
+        .allow_origin(Any);
 
     // build our application with a single router
     let app = Router::new()
-        .route("/", get(invalid_get).post(register))
+        .route("/register", get(invalid_get).post(register))
         .route("/csrfcheck", get(csrf_token_check))
         // .route("/csrf", get(csrf_token_request))
         .route("/logout", get(logout))
         .route("/test", post(json_test))
         .route("/login", post(login))
         .with_state(appstate)
-        .layer(CookieManagerLayer::new());
+        .layer(
+            ServiceBuilder::new()
+                .layer(CookieManagerLayer::new())
+                .layer(cors)
+        );
         
     // run our app with hyper, listening globally on port 3000
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();

@@ -1150,6 +1150,7 @@ dependencies = [
  "sha2",
  "sqlx",
  "tokio",
+ "tower",
  "tower-cookies",
  "tower-http",
 ]
