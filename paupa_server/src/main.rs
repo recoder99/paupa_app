@@ -1,9 +1,14 @@
 use std::{sync::Arc};
 use axum::{
-    extract::{Json, State}, http::{self, header::SET_COOKIE}, response::{AppendHeaders, IntoResponse}, routing::{get, post}, Error, Router
+    extract::{Json, State}, http::{self, HeaderValue}, response::{AppendHeaders, IntoResponse}, routing::{get, post}, Error, Router
 };
+use axum_extra::extract::cookie;
 use http::{
-    Method
+    Method,
+    header::{
+        CONTENT_TYPE, COOKIE,
+        SET_COOKIE
+    }
 };
 use tower_cookies::{cookie::{Expiration}, Cookie, CookieManagerLayer, Cookies};
 use tower::ServiceBuilder;
@@ -41,8 +46,9 @@ async fn main() {
 
     let cors = CorsLayer::new()
         .allow_methods([Method::GET, Method::POST])
-        .allow_headers(Any)
-        .allow_origin(Any);
+        .allow_headers([CONTENT_TYPE, COOKIE, SET_COOKIE])
+        .allow_origin("http://localhost:5173".parse::<HeaderValue>().unwrap())
+        .allow_credentials(true);
 
     // build our application with a single router
     let app = Router::new()
@@ -70,27 +76,28 @@ async fn invalid_get() -> &'static str {
 }
 
 async fn register(State(state) : State<Arc<AppState>>,
-                Json(payload) : Json<Request<CreateUser>>) -> &'static str {
+                Json(payload) : Json<Request<CreateUser>>) -> http::StatusCode {
 
     let dbquery = state.database.register(payload.payload);
     if dbquery.await.is_err() {
-         return "Failed registering user";
+         return http::StatusCode::BAD_REQUEST;
     }
-    "user successfully registered"
+    http::StatusCode::OK
 }
 
 
 #[debug_handler]
 async fn login(State(state) : State<Arc<AppState>>,
     cookie: Cookies,
-    Json(payload) : Json<Request<User>>) -> &'static str {
+    Json(payload) : Json<Request<User>>) -> http::StatusCode {
 
     
     let auth_res = state.database.authenticate_user(payload.payload).await;
 
     if auth_res.is_err(){
         println!("{}", auth_res.unwrap_err().to_string());
-        return "invalid login credential";
+        println!("invalid login credential");
+        return http::StatusCode::UNAUTHORIZED
     }
     
     let session_id = auth_res.unwrap();
@@ -98,7 +105,8 @@ async fn login(State(state) : State<Arc<AppState>>,
     let token = state.csrf_instance.generate(session_id.id.clone());
 
     if token.is_err() {
-        return "something failed in csrf";
+        println!("something failed in csrf");
+        return http::StatusCode::UNAUTHORIZED
     }
 
     let token_res = token.unwrap();
@@ -117,28 +125,32 @@ async fn login(State(state) : State<Arc<AppState>>,
 
     cookie.add(session_cookie_builder.build());
 
-    "user authenticated"
+    println!("User authenticated");
+    http::StatusCode::OK
 }
 
-async fn logout(State(state) : State<Arc<AppState>>, cookie: Cookies) -> &'static str {
+async fn logout(State(state) : State<Arc<AppState>>, cookie: Cookies) -> http::StatusCode {
 
     let get_session_id = cookie.get("session_id");
 
-    if get_session_id.is_none() {
-        return "no session_id found in cookie";
+    {
+        if get_session_id.is_none() {
+            return http::StatusCode::BAD_REQUEST;
+        }
     }
 
-    let session_id_cookie = get_session_id.unwrap();
+    let session_id_cookie = get_session_id.clone().unwrap();
 
     //queries to the database to flag session_id as not
-    let logout_res = state.database.logout_user(session_id_cookie.value().to_string()).await;
+    let logout_res = state.database.logout_user(session_id_cookie.to_string()).await;
 
     if logout_res.is_err() {
         println!("db either can't found the session_id or is not active");
-        return "logout_error"
+        return http::StatusCode::INTERNAL_SERVER_ERROR;
     }
-
-    "user logged out"
+    
+    // cookie.remove(session_id_cookie);
+    http::StatusCode::OK
 }
 
 async fn csrf_token_check(State(state) : State<Arc<AppState>>, cookie: Cookies) ->&'static str {
