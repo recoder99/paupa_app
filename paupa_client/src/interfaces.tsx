@@ -1,0 +1,15 @@
+export interface User {
+    username: string,
+    password: string,
+}
+
+export interface PersonalInformation {
+    first_name: string,
+    last_name: string,
+    phone_number: string
+}
+
+export interface Request {
+    payload : any,
+    csrf_token: string
+}

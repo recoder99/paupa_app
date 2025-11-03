@@ -139,7 +139,7 @@ async fn logout(State(state) : State<Arc<AppState>>, cookie: Cookies) -> http::S
         }
     }
 
-    let session_id_cookie = get_session_id.clone().unwrap();
+    let mut session_id_cookie = get_session_id.clone().unwrap();
 
     //queries to the database to flag session_id as not
     let logout_res = state.database.logout_user(session_id_cookie.to_string()).await;
@@ -149,7 +149,8 @@ async fn logout(State(state) : State<Arc<AppState>>, cookie: Cookies) -> http::S
         return http::StatusCode::INTERNAL_SERVER_ERROR;
     }
     
-    // cookie.remove(session_id_cookie);
+    session_id_cookie.set_value("logged-out");
+    println!("user_logout");
     http::StatusCode::OK
 }
 

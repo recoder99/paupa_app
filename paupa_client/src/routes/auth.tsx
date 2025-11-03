@@ -1,57 +1,109 @@
 import {
-    AppShell,
-    Button,
-    PasswordInput,
-    TextInput,
-    Fieldset,
-    Group,
-    Stack,
-    Center,
-    Text,
-    Title
- } from "@mantine/core";
+  AppShell,
+  Button,
+  PasswordInput,
+  TextInput,
+  Fieldset,
+  Group,
+  Stack,
+  Center,
+  Text,
+  Title,
+} from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
-
+import {type User} from "../interfaces"
 import MainAppShell from "../components/MainAppShell";
+import { useState } from "react";
+import {
+    isNotEmpty,
+    useForm
+} from "@mantine/form"
 
-export const Route = createFileRoute('/auth')({
-    component: Auth,
-})
+export const Route = createFileRoute("/auth")({
+  component: Auth,
+});
 
 function Auth() {
-    
-    return (
-        <>
-            <MainAppShell hasNavbar={false}>
-                <AppShell.Main>
-                    <AppShell.Main>
-                        <Center >
-                            <Stack>
-                                <Title order={1}>Welcome to MyPaupaApp</Title>
-                                <Fieldset >
-                                    <TextInput
-                                        label="Username"
-                                        placeholder="jdcruz20"
-                                        radius="md"
-                                        mt='md'
-                                    />
-                                    <PasswordInput
-                                        label="Password"
-                                        placeholder="●●●●●●●"
-                                        radius="md"
-                                        mt='md'
-                                    />
-                                    <Group justify='flex-end' mt='md'>
-                                        <Button>Log in</Button>
-                                    </Group>
-                                </Fieldset>
-                            </Stack>
-                        </Center>
-                    </AppShell.Main>
-                </AppShell.Main>
-            </MainAppShell>
-        </>
-    )
-}
 
-export default Auth;
+    const [isFail, setIsFail] = useState<boolean>(false);
+
+    const handleLogin = async (value : User) => {
+        const submitValue = {
+            "payload": {
+                "username": value.username,
+                "password": value.password
+            },
+            "csrf_token": "None"
+        };
+
+        await fetch('http://localhost:3000/login', {
+            method: 'POST',
+            credentials: "include",
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(submitValue),
+        }).then(
+            (response) => {
+                if (!response.ok) {
+                    setIsFail(true);
+                } else {
+                    console.log("login successful")
+                }
+            }
+        );
+    }
+
+    const loginForm = useForm<User>({
+        initialValues: {
+            username: '',
+            password: ''
+        },
+
+        validate: {
+            username: isNotEmpty('This field is required'),
+            password: isNotEmpty('This field is required')
+        }
+    })
+
+
+    return (
+    <>
+      <MainAppShell hasNavbar={false}>
+        <AppShell.Main>
+            <Center>
+              <form onSubmit={loginForm.onSubmit(handleLogin)}>
+                <Stack>
+                  <Title order={1}>Welcome to MyPaupaApp</Title>
+                  <Fieldset>
+                    <TextInput
+                      label="Username"
+                      placeholder="jdcruz20"
+                      key={loginForm.key("username")}
+                      radius="md"
+                      mt="md"
+                      {...loginForm.getInputProps('username')}
+                    />
+                    <PasswordInput
+                      label="Password"
+                      placeholder="●●●●●●●"
+                      radius="md"
+                      key={loginForm.key('password')}
+                      mt="md"
+                      {...loginForm.getInputProps('password')}
+                    />
+                    <Group mt="md">
+                        <Text hidden={!isFail} c="red">Username or password is incorrect</Text>
+                    </Group>
+                    <Group justify="flex-end" mt="md">
+                      <Button type='submit'>Log in</Button>
+                    </Group>
+                  </Fieldset>
+                </Stack>
+              </form>
+            </Center>
+        </AppShell.Main>
+      </MainAppShell>
+    </>
+  );
+}

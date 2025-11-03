@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import MainAppShell from '../components/MainAppShell'
 
 import { 
@@ -23,6 +23,15 @@ export const Route = createFileRoute('/register')({
   component: RouteComponent,
 })
 
+export interface RegisterValues {
+      username:     string,
+      password:     string,
+      password2:     string,
+      firstName:     string,
+      lastName:     string,
+      phoneNumber: string,
+}
+
 function checkExistingUsername(username : string)
 {
   if (username === 'test') return true; //For testing purposes
@@ -31,7 +40,7 @@ function checkExistingUsername(username : string)
 function RouteComponent() {
 
 
-  const form = useForm({
+  const form = useForm<RegisterValues>({
     validateInputOnChange: true,
     initialValues: {
       username: '',
@@ -54,8 +63,41 @@ function RouteComponent() {
     }
   })
 
-  const submitForm = (value : any) => {
+  const submitForm = async (value : RegisterValues) => {
     console.log(value);
+
+    const submitValue = {
+        "payload": {
+            "user_info": {
+            "username": value.username,
+            "password": value.password
+            },
+
+            "personal_info" :{
+                "first_name": value.firstName,
+                "last_name": value.lastName,
+                "phone_number": value.phoneNumber
+            }
+        },
+
+        "csrf_token": "None"
+    }
+
+    await fetch('http://localhost:3000/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(submitValue),
+    }).then(
+      (response) => {
+        if (response.ok) {
+          throw redirect({
+            href: '/login'
+          })
+        }
+      }
+    );
   }
 
   return (
