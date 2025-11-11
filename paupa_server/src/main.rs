@@ -1,8 +1,12 @@
-use std::{sync::Arc};
+use std::{os::linux::raw::stat, sync::Arc, time::Duration};
 use axum::{
-    extract::{Json, State}, http::{self, HeaderValue}, response::{AppendHeaders, IntoResponse}, routing::{get, post}, Error, Router
+    extract::{Json, State}, http::{self, HeaderValue}, routing::{get, post}, Router
 };
-use axum_extra::extract::cookie;
+
+use opendal::{
+    Operator, raw::Access, services::S3
+};
+
 use http::{
     Method,
     header::{
@@ -34,14 +38,31 @@ use structs::*;
 struct AppState {
     csrf_instance: Csrf,
     database: Database,
+    op: Operator
 }
 
 
 #[tokio::main]
 async fn main() {
+    
+
+    let builder = S3::default()
+        .endpoint("http://localhost:3900")
+        .region("garage")
+        .bucket("paupa-bucket")
+        .access_key_id("GK8eafcc951505f6b7c44ed498")
+        .secret_access_key("3601dac322878a1ce060c577e1b69d7cb3a0e89a1d2250ccb50bb86baba8190e");
+
+    let op = Operator::new(builder);
+    if op.is_err() {
+        println!("error in communication with S3");
+        return;
+    }
+
     let appstate = Arc::new(AppState {
         csrf_instance : csrf::Csrf::new("test_key_12345".to_string()),
-        database: database::Database::new().await.unwrap()
+        database: database::Database::new().await.unwrap(),
+        op: op.unwrap().finish()
     });
 
     let cors = CorsLayer::new()
@@ -58,6 +79,8 @@ async fn main() {
         .route("/logout", get(logout))
         .route("/test", post(json_test))
         .route("/login", post(login))
+        .route("/presign", get(presign_write_test))
+        .route("/testread", get(presign_read_test))
         .with_state(appstate)
         .layer(
             ServiceBuilder::new()
@@ -186,3 +209,36 @@ async fn json_test(Json(payload) : Json<Value>) {
         res.csrf_token);
 }
 
+#[debug_handler]
+async fn presign_write_test(State(state) : State<Arc<AppState>>, cookie: Cookies) -> String {
+
+    let req = state.op.presign_write("test.txt", Duration::from_secs(300)).await;
+
+    if req.is_err() {
+        println!("Error requesting for presign url");
+        return "internal error".to_string();
+    }
+
+    let uri = req.unwrap().uri().clone();
+
+    let url = format!("{}://{}:{}{}", uri.scheme_str().expect(""), uri.host().expect(""), uri.port().expect(""), uri.path_and_query().expect(""));
+    
+    url
+}
+
+
+#[debug_handler]
+async fn presign_read_test(State(state) : State<Arc<AppState>>, cookie: Cookies) -> String {
+    let req = state.op.presign_read("test.txt", Duration::from_secs(300)).await;
+
+    if req.is_err() {
+        println!("Error requesting for presign url");
+        return "internal error".to_string()
+    }
+
+    let uri = req.unwrap().uri().clone();
+
+    let url = format!("{}://{}:{}{}", uri.scheme_str().expect(""), uri.host().expect(""), uri.port().expect(""), uri.path_and_query().expect(""));
+    
+    url
+}
