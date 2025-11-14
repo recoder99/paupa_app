@@ -15,7 +15,6 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminLeasesRouteImport } from './routes/admin/leases'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
-import { Route as AdminLeasesCreateRouteImport } from './routes/admin/leases.create'
 
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
@@ -47,11 +46,6 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
   path: '/admin/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminLeasesCreateRoute = AdminLeasesCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => AdminLeasesRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,8 +53,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/leases': typeof AdminLeasesRouteWithChildren
-  '/admin/leases/create': typeof AdminLeasesCreateRoute
+  '/admin/leases': typeof AdminLeasesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,8 +61,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/leases': typeof AdminLeasesRouteWithChildren
-  '/admin/leases/create': typeof AdminLeasesCreateRoute
+  '/admin/leases': typeof AdminLeasesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,8 +70,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/leases': typeof AdminLeasesRouteWithChildren
-  '/admin/leases/create': typeof AdminLeasesCreateRoute
+  '/admin/leases': typeof AdminLeasesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,7 +81,6 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/dashboard'
     | '/admin/leases'
-    | '/admin/leases/create'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,7 +89,6 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/dashboard'
     | '/admin/leases'
-    | '/admin/leases/create'
   id:
     | '__root__'
     | '/'
@@ -108,7 +97,6 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/dashboard'
     | '/admin/leases'
-    | '/admin/leases/create'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,7 +105,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   RegisterRoute: typeof RegisterRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
-  AdminLeasesRoute: typeof AdminLeasesRouteWithChildren
+  AdminLeasesRoute: typeof AdminLeasesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,27 +152,8 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/leases/create': {
-      id: '/admin/leases/create'
-      path: '/create'
-      fullPath: '/admin/leases/create'
-      preLoaderRoute: typeof AdminLeasesCreateRouteImport
-      parentRoute: typeof AdminLeasesRoute
-    }
   }
 }
-
-interface AdminLeasesRouteChildren {
-  AdminLeasesCreateRoute: typeof AdminLeasesCreateRoute
-}
-
-const AdminLeasesRouteChildren: AdminLeasesRouteChildren = {
-  AdminLeasesCreateRoute: AdminLeasesCreateRoute,
-}
-
-const AdminLeasesRouteWithChildren = AdminLeasesRoute._addFileChildren(
-  AdminLeasesRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -192,7 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   RegisterRoute: RegisterRoute,
   AdminDashboardRoute: AdminDashboardRoute,
-  AdminLeasesRoute: AdminLeasesRouteWithChildren,
+  AdminLeasesRoute: AdminLeasesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

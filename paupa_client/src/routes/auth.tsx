@@ -47,9 +47,8 @@ function Auth() {
             (response) => {
                 if (!response.ok) {
                     setIsFail(true);
-                } else {
-                    console.log("login successful")
-                }
+                    return;
+                } 
             }
         );
     }

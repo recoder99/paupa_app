@@ -1,3 +1,5 @@
+pub mod authentication;
+
 use std::{fmt::Debug, str::FromStr};
 
 use argon2::{password_hash::{self, PasswordHashString, Salt}, Argon2, PasswordHasher};

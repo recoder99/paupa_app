@@ -1,7 +1,7 @@
 import UserCard from '../../components/UserCard.tsx';
 import { createFileRoute } from '@tanstack/react-router'
-import MainAppShell from '../../components/MainAppShell';
-import { AppShell} from '@mantine/core';
+import MainAppShell from '../../components/MainAppShell.tsx';
+import { AppShell, Title, Text} from '@mantine/core';
 
 import AdminNavbar from '../../components/AdminNavbar.tsx';
 
@@ -16,7 +16,7 @@ function RouteComponent() {
     <>
     <MainAppShell hasNavbar={true}>
       <AppShell.Main>
-        
+        <Title>Admin</Title>        
       </AppShell.Main>
 
       <AppShell.Navbar>
