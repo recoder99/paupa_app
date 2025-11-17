@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
 pub struct User {
@@ -6,7 +6,7 @@ pub struct User {
     pub password : String
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct PersonalInformation {
     pub first_name : String,
     pub last_name : String,
@@ -23,4 +23,10 @@ pub struct CreateUser {
 pub struct Request <T> {
     pub payload: T,
     pub csrf_token: String,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct UserInfo {
+    pub personal_info : PersonalInformation,
+    pub role : String,
 }

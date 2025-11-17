@@ -10,9 +10,7 @@ use tower_cookies::{
     cookie::Expiration
 };
 use crate::{
-    AppState,
-    User,
-    Request
+    AppState, Request, User, paupa_database
 };
 use std::sync::Arc;
 
@@ -23,7 +21,8 @@ pub async fn login(State(state) : State<Arc<AppState>>,
     Json(payload) : Json<Request<User>>) -> http::StatusCode {
 
     
-    let auth_res = state.database.authenticate_user(payload.payload).await;
+    // let auth_res = state.database.authenticate_user(payload.payload).await;
+    let auth_res = paupa_database::authentication::authenticate_user(&state.db_pool, payload.payload).await;
 
     if auth_res.is_err(){
         println!("{}", auth_res.unwrap_err().to_string());

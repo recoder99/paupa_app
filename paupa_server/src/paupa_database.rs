@@ -1,4 +1,5 @@
 pub mod authentication;
+pub mod user_query;
 
 use std::{fmt::Debug, str::FromStr};
 

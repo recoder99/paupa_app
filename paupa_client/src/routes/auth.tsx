@@ -48,7 +48,9 @@ function Auth() {
                 if (!response.ok) {
                     setIsFail(true);
                     return;
-                } 
+                }
+
+                console.log("user authenticated!!");
             }
         );
     }

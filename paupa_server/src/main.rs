@@ -14,6 +14,7 @@ use http::{
         SET_COOKIE
     }
 };
+use sqlx::{Pool, Postgres, postgres::PgPoolOptions};
 use tower_cookies::{cookie::{Expiration}, Cookie, CookieManagerLayer, Cookies};
 use tower::ServiceBuilder;
 
@@ -21,6 +22,7 @@ mod structs;
 mod csrf;
 mod paupa_database;
 mod handler;
+mod middleware;
 
 
 use csrf:: {
@@ -39,6 +41,7 @@ use structs::*;
 struct AppState {
     csrf_instance: Csrf,
     database: Database,
+    db_pool: Pool<Postgres>,
     op: Operator
 }
 
@@ -60,9 +63,14 @@ async fn main() {
         return;
     }
 
+    let pool = PgPoolOptions::new()
+            .max_connections(5)
+            .connect("postgresql://papp@localhost/paupadb").await.unwrap();
+
     let appstate = Arc::new(AppState {
         csrf_instance : csrf::Csrf::new("test_key_12345".to_string()),
         database: paupa_database::Database::new().await.unwrap(),
+        db_pool: pool,
         op: op.unwrap().finish()
     });
 
@@ -74,14 +82,17 @@ async fn main() {
 
     // build our application with a single router
     let app = Router::new()
+        .route("/presign", get(handler::presign_test::presign_write_test))
+        .route("/testread", get(handler::presign_test::presign_read_test))
+        .route("/getuserinfo", get(handler::read::get_user_info_handler))
+        .route_layer(axum::middleware::from_fn_with_state(appstate.clone(), middleware::authentication::session::verify))
         .route("/register", get(invalid_get).post(handler::authentication::register))
         .route("/csrfcheck", get(csrf_token_check))
         // .route("/csrf", get(csrf_token_request))
         .route("/login", post(handler::authentication::login))
         .route("/logout", get(handler::authentication::logout))
         .route("/test", post(json_test))
-        .route("/presign", get(handler::presign_test::presign_write_test))
-        .route("/testread", get(handler::presign_test::presign_read_test))
+        
         .with_state(appstate)
         .layer(
             ServiceBuilder::new()

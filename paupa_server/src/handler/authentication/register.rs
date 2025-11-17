@@ -12,7 +12,7 @@ use tower_cookies::{
 use crate::{
     AppState,
     CreateUser,
-    Request
+    Request, paupa_database
 };
 use std::sync::Arc;
 
@@ -20,7 +20,7 @@ use std::sync::Arc;
 pub async fn register(State(state) : State<Arc<AppState>>,
     Json(payload) : Json<Request<CreateUser>>) -> http::StatusCode {
 
-    let dbquery = state.database.register(payload.payload);
+    let dbquery = paupa_database::authentication::register(&state.db_pool, payload.payload);
     if dbquery.await.is_err() {
          return http::StatusCode::BAD_REQUEST;
     }
