@@ -13,3 +13,8 @@ export interface Request {
     payload : any,
     csrf_token: string
 }
+
+export interface UserInfo {
+    personal_info : PersonalInformation
+    role : String
+}
