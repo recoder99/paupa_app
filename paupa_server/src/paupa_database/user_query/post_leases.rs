@@ -1,15 +1,15 @@
 use axum::Json;
 use sqlx::{Pool, Postgres, query, types::BigDecimal};
 
-use crate::structs::Leases;
+use crate::structs::{LeasePostRequest, Leases};
 
-pub async fn post_leases(db_pool : &Pool<Postgres>, leases : Leases) -> Result<Vec<String>, sqlx::Error> {
+pub async fn post_leases(db_pool : &Pool<Postgres>, leases : LeasePostRequest) -> Result<Vec<String>, sqlx::Error> {
     
     let insert_lease_query = sqlx::query!(
         "
         INSERT INTO leases (name, price, description)
         VALUES ($1, $2, $3) RETURNING id
-        ", leases.name, leases.price, leases.description
+        ", leases.lease.name, leases.lease.price, leases.lease.description
     ).fetch_one(db_pool).await;
 
     if insert_lease_query.is_err() {

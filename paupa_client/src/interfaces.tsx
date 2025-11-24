@@ -24,3 +24,9 @@ export interface ImageMetadata {
     size: Number,
     img_type: String,
 }
+
+export interface Lease {
+    name: String,
+    price : number,
+    description: String,
+}

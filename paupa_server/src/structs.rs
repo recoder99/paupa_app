@@ -20,6 +20,18 @@ pub struct Leases {
     pub name : String,
     pub price : BigDecimal,
     pub description : String,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct ImageMetadata {
+    pub name: String,
+    pub size: Number,
+    pub img_type: String
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct LeasePostRequest {
+    pub lease: Leases,
     pub images: Vec<ImageMetadata>
 }
 
@@ -41,9 +53,3 @@ pub struct UserInfo {
     pub role : String,
 }
 
-#[derive(Deserialize, Serialize)]
-pub struct ImageMetadata {
-    pub name: String,
-    pub size: Number,
-    pub img_type: String
-}
