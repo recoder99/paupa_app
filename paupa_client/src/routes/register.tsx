@@ -24,12 +24,12 @@ export const Route = createFileRoute('/register')({
 })
 
 export interface RegisterValues {
-      username:     string,
-      password:     string,
-      password2:     string,
-      firstName:     string,
-      lastName:     string,
-      phoneNumber: string,
+      username:       string,
+      password:       string,
+      password2:      string,
+      firstName:      string,
+      lastName:       string,
+      phoneNumber:    string,
 }
 
 function checkExistingUsername(username : string)
@@ -83,7 +83,7 @@ function RouteComponent() {
         "csrf_token": "None"
     }
 
-    await fetch('http://localhost:3000/register', {
+    await fetch('http://localhost/server/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

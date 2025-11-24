@@ -36,7 +36,7 @@ function Auth() {
             "csrf_token": "None"
         };
 
-        await fetch('http://localhost:3000/login', {
+        await fetch('http://localhost/server/login', {
             method: 'POST',
             credentials: "include",
             headers: {

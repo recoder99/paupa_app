@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { UserInfo } from "../interfaces";
 
 async function extractUserInfo() : Promise<UserInfo>{
-    const data = await fetch('http://localhost:3000/getuserinfo', {
+    const data = await fetch('http://localhost/server/getuserinfo', {
         method: 'GET',
         credentials: "include"
     });

@@ -74,17 +74,18 @@ async fn main() {
         op: op.unwrap().finish()
     });
 
-    let cors = CorsLayer::new()
-        .allow_methods([Method::GET, Method::POST])
-        .allow_headers([CONTENT_TYPE, COOKIE, SET_COOKIE])
-        .allow_origin("http://localhost:5173".parse::<HeaderValue>().unwrap())
-        .allow_credentials(true);
+    // let cors = CorsLayer::new()
+    //     .allow_methods([Method::GET, Method::POST])
+    //     .allow_headers([CONTENT_TYPE, COOKIE, SET_COOKIE])
+    //     .allow_origin("http://localhost:5173".parse::<HeaderValue>().unwrap())
+    //     .allow_credentials(true);
 
     // build our application with a single router
     let app = Router::new()
         .route("/presign", get(handler::presign_test::presign_write_test))
         .route("/testread", get(handler::presign_test::presign_read_test))
         .route("/getuserinfo", get(handler::read::get_user_info_handler))
+        .route("/createlease", post(handler::create::create_lease))
         .route_layer(axum::middleware::from_fn_with_state(appstate.clone(), middleware::authentication::session::verify))
         .route("/register", get(invalid_get).post(handler::authentication::register))
         .route("/csrfcheck", get(csrf_token_check))
@@ -97,7 +98,7 @@ async fn main() {
         .layer(
             ServiceBuilder::new()
                 .layer(CookieManagerLayer::new())
-                .layer(cors)
+                // .layer(cors)
         );
     // run our app with hyper, listening globally on port 3000
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();

@@ -1,4 +1,6 @@
 use serde::{Deserialize, Serialize};
+use serde_json::Number;
+use sqlx::types::BigDecimal;
 
 #[derive(Deserialize)]
 pub struct User {
@@ -11,6 +13,14 @@ pub struct PersonalInformation {
     pub first_name : String,
     pub last_name : String,
     pub phone_number : String,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct Leases {
+    pub name : String,
+    pub price : BigDecimal,
+    pub description : String,
+    pub images: Vec<ImageMetadata>
 }
 
 #[derive(Deserialize)]
@@ -29,4 +39,11 @@ pub struct Request <T> {
 pub struct UserInfo {
     pub personal_info : PersonalInformation,
     pub role : String,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct ImageMetadata {
+    pub name: String,
+    pub size: Number,
+    pub img_type: String
 }

@@ -18,3 +18,9 @@ export interface UserInfo {
     personal_info : PersonalInformation
     role : String
 }
+
+export interface ImageMetadata {
+    name: String,
+    size: Number,
+    img_type: String,
+}
