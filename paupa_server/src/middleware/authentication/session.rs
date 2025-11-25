@@ -4,6 +4,7 @@ use tower_cookies::Cookies;
 
 use crate::{AppState, paupa_database::authentication::authenticate_session};
 
+
 pub async fn verify(State(state) : State<Arc<AppState>>, cookie: Cookies, request: Request, next: Next) -> Result<Response, StatusCode>
 {
     let session_id = cookie.get("session_id");
@@ -19,6 +20,7 @@ pub async fn verify(State(state) : State<Arc<AppState>>, cookie: Cookies, reques
         println!("invalid session_id");
         return Err(http::StatusCode::UNAUTHORIZED);
     }
+
 
     let response = next.run(request).await;
     Ok(response)

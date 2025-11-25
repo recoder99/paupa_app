@@ -67,6 +67,7 @@ pub async fn get_leases(State(state) : State<Arc<AppState>>, cookie: Cookies) ->
             //obtain presign url
             let req = state.op
                 .presign_read(img.s3_id.unwrap().as_str(), Duration::from_secs(300)).await;
+            
             if req.is_err() {
                 println!("Error generating presign url");
                 return (http::StatusCode::INTERNAL_SERVER_ERROR, Json(empty))
@@ -77,8 +78,6 @@ pub async fn get_leases(State(state) : State<Arc<AppState>>, cookie: Cookies) ->
             img_urls.push(uri.to_string());
         }
 
-        
-
         let new_lease_query = LeaseQuery {
             lease: Leases {
                 name: lease.name.expect(""),
@@ -88,11 +87,8 @@ pub async fn get_leases(State(state) : State<Arc<AppState>>, cookie: Cookies) ->
             img_url: img_urls
         };
 
-        
-
         leases_res.push(new_lease_query);
     }
-
-
+    
     return (http::StatusCode::OK, Json(leases_res));
 }

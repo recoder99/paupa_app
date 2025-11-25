@@ -121,7 +121,7 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
 
     return (
       <>
-        <Modal title="Create Lease" opened={props.isOpened} onClose={props.ModalCloseFn} size="lg">
+        <Modal title="Create Lease" opened={props.isOpened} onClose={props.ModalCloseFn} size="xl">
           <form onSubmit={leaseForm.onSubmit(submitLease)}>
             <Stack gap="md">
               <TextInput
@@ -138,6 +138,9 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
               />
               <Textarea
                 label="Description"
+                minRows={5}
+                maxRows={8}
+                autosize
                 placeholder=''
                 key={leaseForm.key('description')}
                 {... leaseForm.getInputProps('description')}

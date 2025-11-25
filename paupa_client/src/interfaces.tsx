@@ -30,3 +30,8 @@ export interface Lease {
     price : number,
     description: String,
 }
+
+export interface LeaseQuery {
+    lease: Lease,
+    img_url: String[]
+}
