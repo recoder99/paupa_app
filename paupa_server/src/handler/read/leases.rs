@@ -80,6 +80,7 @@ pub async fn get_leases(State(state) : State<Arc<AppState>>, cookie: Cookies) ->
 
         let new_lease_query = LeaseQuery {
             lease: Leases {
+                id: Into::into(lease.id),
                 name: lease.name.expect(""),
                 description: lease.description.expect(""),
                 price: lease.price.expect(""),

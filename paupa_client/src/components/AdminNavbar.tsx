@@ -12,7 +12,7 @@ export default function AdminNavbar(prop : AdminNavbarProp) {
             label="Home"
             leftSection={<IconHome2 size={16} stroke={1.5} />}
             active={prop.activePage == "Home"}
-            href="/admin/dashboard"
+            href="/admin"
           />
           <NavLink
             label="Leases"

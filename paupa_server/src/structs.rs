@@ -17,6 +17,7 @@ pub struct PersonalInformation {
 
 #[derive(Deserialize, Serialize)]
 pub struct Leases {
+    pub id : Number,
     pub name : String,
     pub price : BigDecimal,
     pub description : String,

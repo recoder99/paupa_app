@@ -1,16 +1,16 @@
-import UserCard from '../../components/UserCard.tsx';
 import { createFileRoute } from '@tanstack/react-router'
-import MainAppShell from '../../components/MainAppShell.tsx';
-import { AppShell, Title, Text} from '@mantine/core';
+import MainAppShell from '../../components/MainAppShell';
+import { AppShell, Title } from '@mantine/core';
+import UserCard from '../../components/UserCard';
+import AdminNavbar from '../../components/AdminNavbar';
+import { useQuery } from '@tanstack/react-query';
+import type { LeaseQuery } from '../../interfaces';
 
-import AdminNavbar from '../../components/AdminNavbar.tsx';
-
-export const Route = createFileRoute('/admin/dashboard')({
+export const Route = createFileRoute('/admin/')({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-
   
   return (
     <>
@@ -27,4 +27,3 @@ function RouteComponent() {
     </>
   );
 }
-  

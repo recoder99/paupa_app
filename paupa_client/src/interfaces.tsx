@@ -26,6 +26,7 @@ export interface ImageMetadata {
 }
 
 export interface Lease {
+    id: Number,
     name: String,
     price : number,
     description: String,

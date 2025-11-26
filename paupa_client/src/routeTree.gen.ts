@@ -13,8 +13,9 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as LeaseLeaseidRouteImport } from './routes/lease/$leaseid'
 import { Route as AdminLeasesRouteImport } from './routes/admin/leases'
-import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
@@ -36,14 +37,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaseLeaseidRoute = LeaseLeaseidRouteImport.update({
+  id: '/lease/$leaseid',
+  path: '/lease/$leaseid',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLeasesRoute = AdminLeasesRouteImport.update({
   id: '/admin/leases',
   path: '/admin/leases',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminDashboardRoute = AdminDashboardRouteImport.update({
-  id: '/admin/dashboard',
-  path: '/admin/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -52,16 +58,18 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
-  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/leases': typeof AdminLeasesRoute
+  '/lease/$leaseid': typeof LeaseLeaseidRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
-  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/leases': typeof AdminLeasesRoute
+  '/lease/$leaseid': typeof LeaseLeaseidRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,8 +77,9 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
-  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/leases': typeof AdminLeasesRoute
+  '/lease/$leaseid': typeof LeaseLeaseidRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -79,24 +88,27 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/register'
-    | '/admin/dashboard'
     | '/admin/leases'
+    | '/lease/$leaseid'
+    | '/admin'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/auth'
     | '/register'
-    | '/admin/dashboard'
     | '/admin/leases'
+    | '/lease/$leaseid'
+    | '/admin'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/auth'
     | '/register'
-    | '/admin/dashboard'
     | '/admin/leases'
+    | '/lease/$leaseid'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -104,8 +116,9 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   RegisterRoute: typeof RegisterRoute
-  AdminDashboardRoute: typeof AdminDashboardRoute
   AdminLeasesRoute: typeof AdminLeasesRoute
+  LeaseLeaseidRoute: typeof LeaseLeaseidRoute
+  AdminIndexRoute: typeof AdminIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -138,18 +151,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lease/$leaseid': {
+      id: '/lease/$leaseid'
+      path: '/lease/$leaseid'
+      fullPath: '/lease/$leaseid'
+      preLoaderRoute: typeof LeaseLeaseidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/leases': {
       id: '/admin/leases'
       path: '/admin/leases'
       fullPath: '/admin/leases'
       preLoaderRoute: typeof AdminLeasesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/dashboard': {
-      id: '/admin/dashboard'
-      path: '/admin/dashboard'
-      fullPath: '/admin/dashboard'
-      preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -160,8 +180,9 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   RegisterRoute: RegisterRoute,
-  AdminDashboardRoute: AdminDashboardRoute,
   AdminLeasesRoute: AdminLeasesRoute,
+  LeaseLeaseidRoute: LeaseLeaseidRoute,
+  AdminIndexRoute: AdminIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
