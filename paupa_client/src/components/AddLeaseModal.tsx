@@ -10,7 +10,7 @@ import { zod4Resolver } from 'mantine-form-zod-resolver';
 export interface AddLeaseModalProps {
     isOpened : boolean,
     ModalCloseFn : () => void,
-
+    refetch : () => void,
 }
 
 export interface PostLease {
@@ -81,6 +81,7 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
 
         const resultRes : PostLease = {
           lease: {
+            id: 0,
             name: value.name,
             description: value.description,
             price: value.price
@@ -116,6 +117,7 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
         //empties file
         setFiles([]);
         props.ModalCloseFn();
+        props.refetch();
     }
 
 

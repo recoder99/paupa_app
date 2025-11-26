@@ -18,7 +18,7 @@ function Leases() {
     const {data, isError} = useQuery({
     queryKey: ['leaseList'], 
     queryFn: async () : Promise<LeaseQuery[]> => {
-      const data = await fetch('http://localhost/server/getleaselist', {
+      const data = await fetch(`${import.meta.env.VITE_API_URL}/getleaselist`, {
         method: 'GET',
         credentials: 'include'
       });
@@ -39,7 +39,7 @@ function Leases() {
     }
     if (!data) return (<Text>No leases</Text>);
     const leaseCardList = data.map((lease, index) => (
-      <Card shadow='sm' padding='lg' radius='md' withBorder>
+      <Card shadow='sm' padding='lg' radius='md' withBorder key={index}>
           <Card.Section>
             <Image
               src={lease.img_url[0]}
@@ -74,7 +74,7 @@ function RouteComponent() {
       <AppShell.Main>
         <Button fullWidth onClick={open}>Add Lease</Button>
         <Stack>
-          <AddLeaseModal isOpened={modalOpened} ModalCloseFn={close} />
+          <AddLeaseModal isOpened={modalOpened} ModalCloseFn={close} refetch={() => {}}/>
           <Flex justify='space-evenly' wrap='wrap' my={10} rowGap={20}>
             <Leases />
           </Flex>

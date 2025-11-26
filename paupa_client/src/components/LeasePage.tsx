@@ -10,9 +10,9 @@ export interface LeasePageProps {
 export default function LeasePage(props : LeasePageProps)
 {
     const {data, isError} = useQuery({
-    queryKey: ['leaseList', {id: props.leaseId}], 
+    queryKey: ['leaseList'], 
     queryFn: async () : Promise<LeaseQuery[]> => {
-      const data = await fetch('http://localhost/server/getleaselist', {
+      const data = await fetch(`${import.meta.env.VITE_API_URL}/getleaselist`, {
         method: 'GET',
         credentials: 'include'
       });
@@ -31,6 +31,14 @@ export default function LeasePage(props : LeasePageProps)
     }
 
     if (!data) return <Text>No lease found</Text>
+
+    const slides = data[props.leaseId].img_url.map(
+        (image, index) => (
+            <Carousel.Slide key={index}>
+              <Image src={image} h={250} fit='contain' />
+            </Carousel.Slide>
+        )
+    )
     
     return (
       <Stack my={20} gap='xl'>
@@ -39,12 +47,7 @@ export default function LeasePage(props : LeasePageProps)
           height={250}
           slideGap='md'
         >
-          <Carousel.Slide key={0}>
-              <Image src="https://picsum.photos/seed/picsum/200/300?random=1" h={250} fit='contain' />
-          </Carousel.Slide>
-          <Carousel.Slide key={1}>
-              <Image src="https://picsum.photos/seed/picsum/200/300?random=2" h={250} fit='contain' />
-          </Carousel.Slide>
+          {slides}
         </Carousel>
         <Flex justify='space-between' >
           <Stack gap={0}>

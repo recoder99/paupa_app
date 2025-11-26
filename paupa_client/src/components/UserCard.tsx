@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { UserInfo } from "../interfaces";
 
 async function extractUserInfo() : Promise<UserInfo>{
-    const data = await fetch('http://localhost/server/getuserinfo', {
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/getuserinfo`, {
         method: 'GET',
         credentials: "include"
     });

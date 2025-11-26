@@ -14,12 +14,12 @@ export const Route = createFileRoute('/lease/$leaseid')({
 
 function RouteComponent() {
   const {leaseid} = useParams({strict: false});
-
+  
   return (
     <>
     <MainAppShell hasNavbar={true}>
       <AppShell.Main>
-        <LeasePage leaseId={0}/>
+        <LeasePage leaseId={Number(leaseid)}/>
       </AppShell.Main>
 
       <AppShell.Navbar>

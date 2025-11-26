@@ -48,14 +48,21 @@ struct AppState {
 
 #[tokio::main]
 async fn main() {
+    let api_endpoint = std::env::var("API_ENDPOINT_URL").expect("Environment variable API_ENDPOINT_URL is not specified");
+    let db_url = std::env::var("DATABASE_URL").expect("Environment variable DATABASE_URL is not specified");
     
-
+    let s3_url = std::env::var("S3_ENDPOINT_URL").expect("Environment variable S3_ENDPOINT_URL is not specified");
+    let s3_region = std::env::var("S3_REGION").expect("Environment variable S3_REGION is not specified");
+    let s3_bucket = std::env::var("S3_BUCKET").expect("Environment variable S3_BUCKET is not specified");
+    let s3_access_key = std::env::var("S3_ACCESS_KEY").expect("Environment variable S3_ACCESS_KEY is not specified");
+    let s3_secret_key = std::env::var("S3_SECRET_KEY").expect("Environment variable S3_SECRET_KEY is not specified");
+    
     let builder = S3::default()
-        .endpoint("http://localhost:3900")
-        .region("garage")
-        .bucket("paupa-bucket")
-        .access_key_id("GK8eafcc951505f6b7c44ed498")
-        .secret_access_key("3601dac322878a1ce060c577e1b69d7cb3a0e89a1d2250ccb50bb86baba8190e");
+        .endpoint(&s3_url)
+        .region(&s3_region)
+        .bucket(&s3_bucket)
+        .access_key_id(&s3_access_key)
+        .secret_access_key(&s3_secret_key);
 
     let op = Operator::new(builder);
     if op.is_err() {
@@ -65,7 +72,7 @@ async fn main() {
 
     let pool = PgPoolOptions::new()
             .max_connections(5)
-            .connect("postgresql://papp@localhost/paupadb").await.unwrap();
+            .connect(db_url.as_str()).await.unwrap();
 
     let appstate = Arc::new(AppState {
         csrf_instance : csrf::Csrf::new("test_key_12345".to_string()),
@@ -102,7 +109,7 @@ async fn main() {
                 // .layer(cors)
         );
     // run our app with hyper, listening globally on port 3000
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    let listener = tokio::net::TcpListener::bind(api_endpoint).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
 
