@@ -43,10 +43,10 @@ pub async fn register(db_pool : &Pool<Postgres>, info : CreateUser) -> Result<()
             ", res_init.user_id, info.personal_info.phone_number
         ).execute(db_pool).await?;
 
-        if res_init.user_id == 0 { //If the user is the first user, set the user to admin
+        if res_init.user_id == 1 { //If the user is the first user, set the user to admin
             let role_query = sqlx::query!(
                 "
-                INSERT INTO user_roles(user_id, role_id) VALUES ($1, 0);
+                INSERT INTO user_roles(user_id, role_id) VALUES ($1, 1);
                 ", res_init.user_id
             ).execute(db_pool).await;
 
@@ -56,7 +56,7 @@ pub async fn register(db_pool : &Pool<Postgres>, info : CreateUser) -> Result<()
         } else {
             let role_query = sqlx::query!(
                 "
-                INSERT INTO user_roles(user_id, role_id) VALUES ($1, 1);
+                INSERT INTO user_roles(user_id, role_id) VALUES ($1, 2);
                 ", res_init.user_id
             ).execute(db_pool).await;
 
