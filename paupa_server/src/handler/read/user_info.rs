@@ -2,13 +2,14 @@ use axum::extract::{
     State,
     Json
 };
-use axum::http;
+use axum::{Extension, http};
 use axum_macros::debug_handler;
 use tower_cookies::{
     Cookies,
     Cookie,
     cookie::Expiration
 };
+use crate::middleware::authentication::session::CurrentUser;
 use crate::structs::{PersonalInformation, UserInfo};
 use crate::{
     AppState,
@@ -18,9 +19,11 @@ use crate::{
 use std::sync::Arc;
 
 #[debug_handler]
-pub async fn get_user_info_handler(State(state) : State<Arc<AppState>>, cookie: Cookies) -> (http::StatusCode, Json<UserInfo>) {
-    let session_id = cookie.get("session_id").expect("session_id should already be validated");
-    let user_info_query = paupa_database::user_query::get_user_info(&state.db_pool, session_id.value().to_string()).await;
+pub async fn get_user_info_handler(
+    State(state) : State<Arc<AppState>>,
+    Extension(current_user) : Extension<CurrentUser>,
+    cookie: Cookies) -> (http::StatusCode, Json<UserInfo>) {
+    let user_info_query = paupa_database::user_query::get_user_info(&state.db_pool, current_user).await;
     let empty_json = UserInfo {
         personal_info: PersonalInformation {
             first_name: "".to_string(),

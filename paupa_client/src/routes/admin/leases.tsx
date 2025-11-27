@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { LeaseQuery } from '../../interfaces';
 import { useState } from 'react';
 import { da } from 'zod/v4/locales';
+import { getLease } from '../../api';
 
 export const Route = createFileRoute('/admin/leases')({
   component: RouteComponent,
@@ -17,18 +18,7 @@ export const Route = createFileRoute('/admin/leases')({
 function Leases() {
     const {data, isError} = useQuery({
     queryKey: ['leaseList'], 
-    queryFn: async () : Promise<LeaseQuery[]> => {
-      const data = await fetch(`${import.meta.env.VITE_API_URL}/getleaselist`, {
-        method: 'GET',
-        credentials: 'include'
-      });
-      if (!data.ok) {
-        throw new Error(`cannot obtain list of leases: ${data.status}`)
-      }
-
-      const json_data = data.json();
-      return json_data;
-    }});
+    queryFn: getLease});
 
     if (isError) {
       return (

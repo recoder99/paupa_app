@@ -1,14 +1,21 @@
 use chrono::Utc;
 use sqlx::{Pool, Postgres, pool, query};
 
-use crate::structs::User;
+use crate::{middleware::authentication::session::CurrentUser, structs::User};
 
-pub async fn authenticate_session(db_pool : &Pool<Postgres>, session_id: String) -> Result<(), sqlx::Error> {
+pub async fn authenticate_session(db_pool : &Pool<Postgres>, session_id: String) -> Result<CurrentUser, sqlx::Error> {
     let query = sqlx::query!(
         "
-        SELECT users.user_id, session.session_id, session.expires FROM users 
-        INNER JOIN session 
+        SELECT 
+        users.user_id,
+        session.session_id,
+        user_roles.role_id,
+        session.expires
+
+        FROM users 
+        INNER JOIN session
         ON users.user_id=session.user_id
+        INNER JOIN user_roles ON user_roles.user_id=session.user_id
         WHERE session.session_id=$1 AND is_active=true;
         ", session_id
     ).fetch_one(db_pool).await;
@@ -36,7 +43,10 @@ pub async fn authenticate_session(db_pool : &Pool<Postgres>, session_id: String)
         return Err(sqlx::Error::RowNotFound);
     }
 
-    Ok(())
+    Ok(CurrentUser {
+        user_id: query_res.user_id,
+        role_id: query_res.role_id.expect("role must exist")
+    })
 
     
 }

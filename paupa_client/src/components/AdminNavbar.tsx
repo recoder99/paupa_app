@@ -1,11 +1,24 @@
 import { NavLink, Stack } from "@mantine/core";
-import { IconContract, IconHome2, IconUser } from "@tabler/icons-react";
+import { IconContract, IconHome2, IconLogout, IconUser } from "@tabler/icons-react";
+import { useMutation } from "@tanstack/react-query";
+import { logoutSession } from "../api";
+import { useNavigate } from "@tanstack/react-router";
 
 interface AdminNavbarProp {
     activePage : String
 }
 
 export default function AdminNavbar(prop : AdminNavbarProp) {
+    const navigate = useNavigate();
+
+    const logoutMutation = useMutation({
+      mutationFn: logoutSession,
+      onSuccess: () => {
+        console.log("test logout on success");
+        navigate({to: '/auth', replace: true});
+      }
+    });
+
     return (
         <Stack gap="xs" px="md">
           <NavLink
@@ -24,6 +37,11 @@ export default function AdminNavbar(prop : AdminNavbarProp) {
             label="Clients"
             leftSection={< IconUser size={16} stroke={1.5}/>}
             active={prop.activePage == "Clients"}
+          />
+          <NavLink
+            label="Logout"
+            leftSection={<IconLogout size={16} stroke={1.5}/>}
+            onClick={() => logoutMutation.mutate()}
           />
         </Stack>
     )

@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { ImageMetadata, Lease } from "../interfaces";
 import {email, z} from 'zod/v4'
 import { zod4Resolver } from 'mantine-form-zod-resolver';
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export interface AddLeaseModalProps {
     isOpened : boolean,
@@ -20,7 +21,7 @@ export interface PostLease {
 
 export default function AddLeaseModal(props : AddLeaseModalProps) {
     const [files, setFiles] = useState<FileWithPath[]>([]);
-
+    
     const addFiles = (newFiles : FileWithPath[]) => {
         const updatedFiles = files.concat(newFiles);
         setFiles(updatedFiles);
@@ -69,7 +70,8 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
       const submitLease = async (value : PostLeaseFormType) => {
         const url = "http://localhost/server/createlease";
         let newImages : ImageMetadata[] = []
-    
+        
+        console.log("test line 74");
         //compiles images for sending metadata
         files.map((file) => {
             newImages.push({
@@ -114,17 +116,24 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
             body: files[index]
           })
         }
-        //empties file
-        setFiles([]);
-        props.ModalCloseFn();
-        props.refetch();
     }
 
+    const queryClient = useQueryClient();
+
+    const formMutation = useMutation({
+      mutationFn: submitLease,
+      onSuccess: () => {
+        
+        setFiles([]);
+        props.ModalCloseFn();
+        queryClient.invalidateQueries({queryKey: ['leaseList']});
+      }
+    });
 
     return (
       <>
         <Modal title="Create Lease" opened={props.isOpened} onClose={props.ModalCloseFn} size="xl">
-          <form onSubmit={leaseForm.onSubmit(submitLease)}>
+          <form onSubmit={leaseForm.onSubmit((values) => {formMutation.mutate(values)})}>
             <Stack gap="md">
               <TextInput
                 label="Name"
@@ -176,6 +185,7 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
                 slideSize="33.333333%"
                 slideGap="md"
                 emblaOptions={{ loop: false, align: 'start', slidesToScroll: 4 }}
+                hidden={files.length < 1}
               >
                 {previews}
               </Carousel>
