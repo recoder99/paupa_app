@@ -89,11 +89,10 @@ async fn main() {
 
     // build our application with a single router
     let app = Router::new()
-        .route("/presign", get(handler::presign_test::presign_write_test))
-        .route("/testread", get(handler::presign_test::presign_read_test))
         .route("/getuserinfo", get(handler::read::get_user_info_handler))
         .route("/createlease", post(handler::create::create_lease))
         .route("/getleaselist", get(handler::read::get_leases))
+        .route("/getleasereq", get(handler::read::get_lease_request))
         .route("/logout", post(handler::authentication::logout))
         .route_layer(axum::middleware::from_fn_with_state(appstate.clone(), middleware::authentication::session::verify))
         .route("/register", get(invalid_get).post(handler::authentication::register))

@@ -1,3 +1,4 @@
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Number;
 use sqlx::types::BigDecimal;
@@ -52,5 +53,22 @@ pub struct Request <T> {
 pub struct UserInfo {
     pub personal_info : PersonalInformation,
     pub role : String,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct LeaseRequest {
+    pub leases_id: Number,
+    pub lease_start: NaiveDate,
+    pub request_message: String
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct UserLeaseRequest {
+    pub id: i64,
+    pub user_id: i64,
+    pub leases_id: i64,
+    pub lease_start: NaiveDate,
+    pub request_message: String,
+    pub status_id: i32
 }
 

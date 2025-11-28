@@ -10,7 +10,7 @@ axum-extra = { version = "0.10.3", features = ["cookie"] }
 axum-macros = "0.5.0"
 base64 = "0.22.1"
 bigdecimal = { version = "0.4.9", features = ["serde"] }
-chrono = "0.4.42"
+chrono = { version = "0.4.42", features = ["serde"] }
 crypto = { version = "0.5.1", features = ["rand_core"] }
 data-encoding = "2.9.0"
 hmac = "0.12.1"

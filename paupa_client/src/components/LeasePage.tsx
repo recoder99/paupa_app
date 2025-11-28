@@ -32,7 +32,11 @@ export default function LeasePage(props : LeasePageProps)
 
     if (!data) return <Text>No lease found</Text>
 
-    const slides = data[props.leaseId].img_url.map(
+    const leaseInstance = data.find((lease) => lease.lease.id = props.leaseId)
+
+    if (!leaseInstance) return <Text>Invalid Lease</Text>
+
+    const slides = leaseInstance.img_url.map(
         (image, index) => (
             <Carousel.Slide key={index}>
               <Image src={image} h={250} fit='contain' />
@@ -51,8 +55,8 @@ export default function LeasePage(props : LeasePageProps)
         </Carousel>
         <Flex justify='space-between' >
           <Stack gap={0}>
-            <Title order={2}>{data[props.leaseId].lease.name}</Title>
-            <Text size='xl'>Php. {data[props.leaseId].lease.price}</Text>
+            <Title order={2}>{leaseInstance.lease.name}</Title>
+            <Text size='xl'>Php. {leaseInstance.lease.price}</Text>
           </Stack>
           <Stack justify='center'>
               <Button>Request</Button>
@@ -61,7 +65,7 @@ export default function LeasePage(props : LeasePageProps)
         <Stack>
           <Title order={3}>Description</Title>
           <Text>
-              {data[props.leaseId].lease.description}
+              {leaseInstance.lease.description}
           </Text>
         </Stack>
       </Stack>

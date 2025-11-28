@@ -4,5 +4,5 @@ CREATE TABLE IF NOT EXISTS user_leases (
     leases_id BIGINT REFERENCES leases(id),
     user_id BIGINT REFERENCES users(user_id),
     billing_period DATE,
-    is_accepted BOOLEAN DEFAULT false
+    is_active BOOLEAN DEFAULT false
 );

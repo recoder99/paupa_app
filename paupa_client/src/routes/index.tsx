@@ -1,6 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import type { UserInfo } from '../interfaces';
+import MainAppShell from '../components/MainAppShell';
+import { AppShell, Button, Card, Flex, Group, Stack, Title } from '@mantine/core';
+import UserCard from '../components/UserCard';
+import UserNavbar from '../components/UserNavbar';
 
 
 async function isAuthenticated() : Promise<boolean> {
@@ -27,16 +31,40 @@ export const Route = createFileRoute('/')({
         }
       })
     }
-
-    // throw redirect({
-    //   to: '/admin'
-    // })
   },
   component: About,
 })
 
 function About() {
-  return (
-    <></>
-  );
+    return (
+      <>
+      <MainAppShell hasNavbar={true}>
+        <AppShell.Main>
+          <Stack gap='lg'>
+            {/* <Title>Welcome</Title> */}
+            <Card withBorder>
+              <Flex wrap='wrap' direction='row' justify='space-between'>
+                <Stack>
+                  <Title order={4}>Your balance:</Title>
+                  <Title order={2}>Php. 43, 242</Title>
+                </Stack>
+                <Group>
+                  <Button>Pay now</Button>
+                </Group>
+              </Flex>
+            </Card>
+            <Stack>
+              <Title order={4}>Recent Transactions</Title>
+
+            </Stack>
+          </Stack>
+        </AppShell.Main>
+  
+        <AppShell.Navbar>
+          <UserCard/>
+          <UserNavbar activePage="Home" />
+        </AppShell.Navbar>
+      </MainAppShell>
+      </>
+    );
 }

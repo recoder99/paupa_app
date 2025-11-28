@@ -5,55 +5,13 @@ import UserCard from '../../components/UserCard';
 import AdminNavbar from '../../components/AdminNavbar';
 import { useDisclosure } from '@mantine/hooks';
 import AddLeaseModal from '../../components/AddLeaseModal';
-import { useQuery } from '@tanstack/react-query';
 import type { LeaseQuery } from '../../interfaces';
 import { useState } from 'react';
-import { da } from 'zod/v4/locales';
-import { getLease } from '../../api';
+import Leases from '../../components/Leases';
 
 export const Route = createFileRoute('/admin/leases')({
   component: RouteComponent,
 })
-
-function Leases() {
-    const {data, isError} = useQuery({
-    queryKey: ['leaseList'], 
-    queryFn: getLease});
-
-    if (isError) {
-      return (
-        <>
-        <Text>Cannot obtain leases or lease is empty</Text>
-        </>
-      );
-    }
-    if (!data) return (<Text>No leases</Text>);
-    const leaseCardList = data.map((lease, index) => (
-      <Card shadow='sm' padding='lg' radius='md' withBorder key={index}>
-          <Card.Section>
-            <Image
-              src={lease.img_url[0]}
-              key={index}
-              h={130}
-              w={300}
-              fit='inherit'
-              alt="Error loading image" 
-            />
-          </Card.Section>
-          <Card.Section>
-            <Stack m={10} gap={0}>
-              <Text fw={700}>{lease.lease.name}</Text>
-              <Text>Php. {lease.lease.price}</Text>
-            </Stack>
-          </Card.Section>
-      </Card>
-    ));
-    return (
-      <>
-        {leaseCardList}
-      </>
-    );
-}
 
 function RouteComponent() {
   const [modalOpened, { open, close }] = useDisclosure();
@@ -65,9 +23,7 @@ function RouteComponent() {
         <Button fullWidth onClick={open}>Add Lease</Button>
         <Stack>
           <AddLeaseModal isOpened={modalOpened} ModalCloseFn={close} refetch={() => {}}/>
-          <Flex justify='space-evenly' wrap='wrap' my={10} rowGap={20}>
-            <Leases />
-          </Flex>
+          <Leases />
         </Stack>
       </AppShell.Main>
 
