@@ -1,7 +1,10 @@
 import { Carousel } from "@mantine/carousel";
-import { Stack, Image, Button, Flex, Title, Text } from "@mantine/core";
+import { Stack, Image, Button, Flex, Title, Text, Modal, TextInput, Textarea } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import type { LeaseQuery } from "../interfaces";
+import { useDisclosure } from "@mantine/hooks";
+import { DateTimePicker } from '@mantine/dates'
+import ModalLeaseRequest from "./ModalLeaseRequest";
 
 export interface LeasePageProps {
     leaseId : number
@@ -23,6 +26,8 @@ export default function LeasePage(props : LeasePageProps)
       const json_data = data.json();
       return json_data;
     }});
+
+    const [modalOpened, { open, close }] = useDisclosure();
     
     if (isError) {
         return (
@@ -45,29 +50,33 @@ export default function LeasePage(props : LeasePageProps)
     )
     
     return (
-      <Stack my={20} gap='xl'>
-        <Carousel
-          withIndicators
-          height={250}
-          slideGap='md'
-        >
-          {slides}
-        </Carousel>
-        <Flex justify='space-between' >
-          <Stack gap={0}>
-            <Title order={2}>{leaseInstance.lease.name}</Title>
-            <Text size='xl'>Php. {leaseInstance.lease.price}</Text>
+      <>
+        <Stack my={20} gap='xl'>
+          <Carousel
+            withIndicators
+            height={250}
+            slideGap='md'
+          >
+            {slides}
+          </Carousel>
+          <Flex justify='space-between' >
+            <Stack gap={0}>
+              <Title order={2}>{leaseInstance.lease.name}</Title>
+              <Text size='xl'>Php. {leaseInstance.lease.price}</Text>
+            </Stack>
+            <Stack justify='center'>
+                <Button onClick={open}>Request</Button>
+            </Stack>
+          </Flex>
+          <Stack>
+            <Title order={3}>Description</Title>
+            <Text>
+                {leaseInstance.lease.description}
+            </Text>
           </Stack>
-          <Stack justify='center'>
-              <Button>Request</Button>
-          </Stack>
-        </Flex>
-        <Stack>
-          <Title order={3}>Description</Title>
-          <Text>
-              {leaseInstance.lease.description}
-          </Text>
         </Stack>
-      </Stack>
+        <ModalLeaseRequest isOpened={modalOpened} onClose={close}/>
+      </>
+
     );
 }

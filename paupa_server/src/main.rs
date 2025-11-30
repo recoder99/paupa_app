@@ -94,6 +94,7 @@ async fn main() {
         .route("/getleaselist", get(handler::read::get_leases))
         .route("/getleasereq", get(handler::read::get_lease_request))
         .route("/logout", post(handler::authentication::logout))
+        .route("/requestlease", post(handler::create::create_lease_request))
         .route_layer(axum::middleware::from_fn_with_state(appstate.clone(), middleware::authentication::session::verify))
         .route("/register", get(invalid_get).post(handler::authentication::register))
         .route("/csrfcheck", get(csrf_token_check))

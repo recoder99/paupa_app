@@ -58,7 +58,7 @@ pub struct UserInfo {
 #[derive(Deserialize, Serialize)]
 pub struct LeaseRequest {
     pub leases_id: Number,
-    pub lease_start: NaiveDate,
+    pub lease_start: String,
     pub request_message: String
 }
 
@@ -72,3 +72,8 @@ pub struct UserLeaseRequest {
     pub status_id: i32
 }
 
+#[derive(Serialize, Deserialize)]
+pub struct RespondLeaseRequest {
+    pub user_lease_request_id : i32,
+    pub is_accept : bool,
+}

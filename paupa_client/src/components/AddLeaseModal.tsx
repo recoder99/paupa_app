@@ -68,7 +68,7 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
       });
     
       const submitLease = async (value : PostLeaseFormType) => {
-        const url = "http://localhost/server/createlease";
+        const url = `${import.meta.env.VITE_API_URL}/createlease`;
         let newImages : ImageMetadata[] = []
         
         console.log("test line 74");

@@ -36,3 +36,9 @@ export interface LeaseQuery {
     lease: Lease,
     img_url: String[]
 }
+
+export interface LeaseRequest {
+    leases_id: Number,
+    lease_start: String,
+    request_message : String
+}

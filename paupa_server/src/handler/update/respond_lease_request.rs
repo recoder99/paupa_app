@@ -3,12 +3,9 @@ use axum::{Extension, Json, extract::State, http};
 use axum_macros::debug_handler;
 use serde::{Deserialize, Serialize};
 use crate::{AppState, middleware::authentication::session::CurrentUser};
+use crate::structs::RespondLeaseRequest;
 
-#[derive(Serialize, Deserialize)]
-struct RespondLeaseRequest {
-    user_lease_request_id : i32,
-    is_accept : bool,
-}
+
 
 #[debug_handler]
 pub async fn respond_lease_request(
@@ -79,6 +76,6 @@ pub async fn respond_lease_request(
         println!("Error rejecting request: {}", create_user_lease.unwrap_err());
         return http::StatusCode::INTERNAL_SERVER_ERROR;
     }
-
+    
     return http::StatusCode::OK;
 }
