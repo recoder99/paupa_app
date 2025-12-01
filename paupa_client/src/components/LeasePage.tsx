@@ -7,7 +7,7 @@ import { DateTimePicker } from '@mantine/dates'
 import ModalLeaseRequest from "./ModalLeaseRequest";
 
 export interface LeasePageProps {
-    leaseId : number
+    leaseId : Number
 }
 
 export default function LeasePage(props : LeasePageProps)
@@ -75,7 +75,7 @@ export default function LeasePage(props : LeasePageProps)
             </Text>
           </Stack>
         </Stack>
-        <ModalLeaseRequest isOpened={modalOpened} onClose={close}/>
+        <ModalLeaseRequest isOpened={modalOpened} onClose={close} lease_id={leaseInstance.lease.id}/>
       </>
 
     );

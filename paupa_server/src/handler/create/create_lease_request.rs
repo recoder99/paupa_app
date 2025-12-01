@@ -11,7 +11,7 @@ use crate::{middleware::authentication::session::CurrentUser};
 #[debug_handler]
 pub async fn create_lease_request(State(state) : State<Arc<AppState>>, 
     Extension(current_user) : Extension<CurrentUser>,
-    Json(payload) : Json<LeaseRequest>) -> (http::StatusCode) {
+    Json(payload) : Json<LeaseRequest>) -> http::StatusCode {
 
     let lease_id = payload.leases_id.as_i64();
     let user_id = current_user.user_id.to_i64();
@@ -29,7 +29,7 @@ pub async fn create_lease_request(State(state) : State<Arc<AppState>>,
         INSERT 
         INTO user_lease_request (user_id, leases_id, lease_start, request_message)
         VALUES ($1, $2, $3, $4);
-        ", 
+        ",
         user_id,
         lease_id,
         lease_start_date, 

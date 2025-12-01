@@ -1,5 +1,5 @@
 import { NavLink, Stack } from "@mantine/core";
-import { IconContract, IconHome2, IconLogout, IconUser } from "@tabler/icons-react";
+import { IconAd, IconAlertHexagon, IconContract, IconHome2, IconLogout, IconScript, IconUser } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { logoutSession } from "../api";
 import { useNavigate } from "@tanstack/react-router";
@@ -32,6 +32,12 @@ export default function AdminNavbar(prop : AdminNavbarProp) {
             leftSection={< IconContract size={16} stroke={1.5}/>}
             active={prop.activePage == "Leases"}
             href="/admin/leases"
+          />
+          <NavLink
+            label="Request"
+            leftSection={<IconAlertHexagon size={16} stroke={1.5} />}
+            active={prop.activePage == "Clients"}
+            href="/admin/request"
           />
           <NavLink
             label="Clients"

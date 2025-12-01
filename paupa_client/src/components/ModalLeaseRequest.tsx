@@ -9,7 +9,7 @@ import { useMutation } from "@tanstack/react-query";
 export interface ModalLeaseRequestProps {
     isOpened : boolean,
     onClose : () => void,
-    lease_id : number
+    lease_id : Number
 }
 
 export default function ModalLeaseRequest(props : ModalLeaseRequestProps)
@@ -36,7 +36,7 @@ export default function ModalLeaseRequest(props : ModalLeaseRequestProps)
             request_message : leaseRequest.message,
             lease_start : leaseRequest.date,
         }
-        console.log(leaseRequest.date);
+        console.log(data);
         let req = await fetch(url, {
             method: 'POST',
             credentials: 'include',
