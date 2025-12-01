@@ -4,8 +4,9 @@ use ::chrono::{Days, Utc};
 use crypto::common::rand_core::OsRng;
 use rand::Rng;
 use sqlx::{postgres::PgPoolOptions, query_as, Pool, Postgres, types::chrono};
-use crate::{paupa_database::Session, structs::*};
 use password_hash::{PasswordHash, PasswordVerifier};
+
+use crate::structs::{Session, User};
 
 pub async fn authenticate_user(db_pool : &Pool<Postgres>, user : User) -> Result<Session, sqlx::Error>
 {

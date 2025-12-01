@@ -77,3 +77,9 @@ pub struct RespondLeaseRequest {
     pub user_lease_request_id : i32,
     pub is_accept : bool,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Session {
+    pub id: String,
+    pub expiry: DateTime<Utc>
+}

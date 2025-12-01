@@ -21,7 +21,7 @@ pub async fn authenticate_session(db_pool : &Pool<Postgres>, session_id: String)
     ).fetch_one(db_pool).await;
 
     if query.is_err() {
-        let err = query.err().unwrap();
+        let err = query.unwrap_err();
 
         match err {
             sqlx::Error::RowNotFound => println!("session_id does not exist: {}", session_id),

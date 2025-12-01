@@ -44,6 +44,7 @@ pub async fn register(db_pool : &Pool<Postgres>, info : CreateUser) -> Result<()
         ).execute(db_pool).await?;
 
         if res_init.user_id == 1 { //If the user is the first user, set the user to admin
+            println!("First user!! will set as admin");
             let role_query = sqlx::query!(
                 "
                 INSERT INTO user_roles(user_id, role_id) VALUES ($1, 1);
@@ -51,7 +52,9 @@ pub async fn register(db_pool : &Pool<Postgres>, info : CreateUser) -> Result<()
             ).execute(db_pool).await;
 
             if role_query.is_err() {
-                return Err(role_query.unwrap_err());
+                let err = role_query.unwrap_err();
+                println!("Error assigning role {}", err);
+                return Err(err);
             }
         } else {
             let role_query = sqlx::query!(
@@ -61,7 +64,9 @@ pub async fn register(db_pool : &Pool<Postgres>, info : CreateUser) -> Result<()
             ).execute(db_pool).await;
 
             if role_query.is_err() {
-                return Err(role_query.unwrap_err());
+                let err = role_query.unwrap_err();
+                println!("Error assigning role {}", err);
+                return Err(err);
             }
         }
         Ok(())

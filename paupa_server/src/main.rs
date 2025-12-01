@@ -20,10 +20,9 @@ use tower::ServiceBuilder;
 
 mod structs;
 mod csrf;
-mod paupa_database;
 mod handler;
 mod middleware;
-
+mod paupa_database;
 
 use csrf:: {
     Csrf,
@@ -34,13 +33,11 @@ use axum_macros:: {
 
 use serde_json::Value;
 use tower_http::cors::{Any, CorsLayer};
-use crate::{paupa_database::Database};
 
 use structs::*;
 
 struct AppState {
     csrf_instance: Csrf,
-    database: Database,
     db_pool: Pool<Postgres>,
     op: Operator
 }
@@ -69,15 +66,18 @@ async fn main() {
         println!("error in communication with S3");
         return;
     }
-
+    println!("Connecting to database...");
     let pool = PgPoolOptions::new()
             .max_connections(5)
-            .connect(db_url.as_str()).await.unwrap();
+            .connect(db_url.as_str()).await;
 
+    if pool.is_err() {
+        panic!("Connection to database failed: {}", pool.unwrap_err());
+    }
+    println!("Connection to database complete");
     let appstate = Arc::new(AppState {
         csrf_instance : csrf::Csrf::new("test_key_12345".to_string()),
-        database: paupa_database::Database::new().await.unwrap(),
-        db_pool: pool,
+        db_pool: pool.unwrap(),
         op: op.unwrap().finish()
     });
 

@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import MainAppShell from '../components/MainAppShell'
 
 import { 
@@ -18,6 +18,7 @@ import {
   matchesField,
   useForm,
 } from '@mantine/form'
+import { useMutation } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/register')({
   component: RouteComponent,
@@ -83,28 +84,38 @@ function RouteComponent() {
         "csrf_token": "None"
     }
 
-    await fetch('http://localhost/server/register', {
+    let req = await fetch('http://localhost/server/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(submitValue),
-    }).then(
-      (response) => {
-        if (response.ok) {
-          throw redirect({
-            href: '/login'
-          })
-        }
-      }
-    );
+    });
+
+    if (!req.ok) {
+      throw new Error(`Error registering user: ${req.status}`);
+    }
+
+    return;
   }
+
+  const navigate = useNavigate();
+
+  const registerMutation = useMutation({
+    mutationFn: submitForm,
+    onSuccess: () => {
+      navigate({
+        to: '/auth',
+        replace: true
+      })
+    }
+  })
 
   return (
     <>
     <MainAppShell hasNavbar={false}>
         <AppShell.Main>
-          <form onSubmit={form.onSubmit(submitForm)}>
+          <form onSubmit={form.onSubmit((value) => registerMutation.mutate(value))}>
             <Stack>
               <Title>Create Account</Title>
               <Fieldset
