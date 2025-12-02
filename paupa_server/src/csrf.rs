@@ -10,7 +10,6 @@ type Result<T, CsrfError> = std::result::Result<T, CsrfError>;
 #[non_exhaustive]
 pub enum CsrfError {
     InvalidToken,
-    InvalidSessionId,
     TokenNotMatch,
     InternalError
 }

@@ -1,5 +1,5 @@
 import { da } from "zod/v4/locales";
-import type { LeaseQuery, LeaseRequest, User, UserInfo, UserInfoLimited, UserLeaseRequest } from "./interfaces";
+import type { LeaseQuery, LeaseRequest, RespondLeaseRequest, User, UserInfo, UserInfoLimited, UserLeaseRequest } from "./interfaces";
 
 export async function extractUserInfo() : Promise<UserInfo>{
     const data = await fetch(`${import.meta.env.VITE_API_URL}/getuserinfo`, {
@@ -50,7 +50,7 @@ export async function authenticate(creds : User) : Promise<void> {
             "csrf_token": "None"
     };
 
-    const data = await fetch('http://localhost/server/login', {
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/login`, {
             method: 'POST',
             credentials: "include",
             headers: {
@@ -99,4 +99,19 @@ export async function getUserInfoLimited(uuid : String) : Promise<UserInfoLimite
     if (!data.ok) throw new Error(`cannot obtain user info: ${data.status}`);
 
     return await data.json();
+}
+
+export async function postResponseLeaseRequest(resp : RespondLeaseRequest) {
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/respondleaserequest`, {
+            method: 'POST',
+            credentials: "include",
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(resp),
+    });
+
+    if (!data.ok) throw new Error(`cannot post response for lease request: ${data.status}`);
+
+    return;
 }

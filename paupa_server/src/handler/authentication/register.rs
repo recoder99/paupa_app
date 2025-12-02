@@ -3,12 +3,6 @@ use axum::extract::{
     Json
 };
 use axum::http;
-use axum_macros::debug_handler;
-use tower_cookies::{
-    Cookies,
-    Cookie,
-    cookie::Expiration
-};
 use crate::{
     AppState,
     CreateUser,

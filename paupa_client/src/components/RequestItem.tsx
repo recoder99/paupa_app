@@ -1,9 +1,9 @@
 import { Accordion, Avatar, Button, Group, Stack, Text } from "@mantine/core";
 import React from "react";
 import { LeaseCard } from "./LeaseCard";
-import { useQuery } from "@tanstack/react-query";
-import { getUserInfoLimited, getUserLeaseRequest } from "../api";
-import type { LeaseRequest, UserLeaseRequest } from "../interfaces";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { getUserInfoLimited, getUserLeaseRequest, postResponseLeaseRequest } from "../api";
+import type { LeaseRequest, RespondLeaseRequest, UserLeaseRequest } from "../interfaces";
 
 export interface RequestItemProps {
     lease_req : UserLeaseRequest
@@ -15,7 +15,20 @@ export function RequestItem(props : RequestItemProps) {
         queryFn: () => getUserInfoLimited(props.lease_req.user_uuid)
     });
 
+    const leaseRespond = useMutation({
+        mutationFn: postResponseLeaseRequest,
+    })
+
     if (!userQuery.data) return <Text>Cannot obtain user info</Text>
+
+    const handleResponse = (accept : boolean) => {
+        let response : RespondLeaseRequest = {
+            user_lease_request_id: props.lease_req.id,
+            is_accept: accept
+        }
+
+        leaseRespond.mutate(response);
+    }
   
     return (
         <Accordion.Item value='test' py={10}>
@@ -29,8 +42,8 @@ export function RequestItem(props : RequestItemProps) {
                 <Text>Request Message:</Text>
                 <Text>{props.lease_req.request_message}</Text>
                 <Group>
-                    <Button>Accept</Button>
-                    <Button>Reject</Button>
+                    <Button onClick={() => handleResponse(true)}>Accept</Button>
+                    <Button onClick={() => handleResponse(false)}>Reject</Button>
                 </Group>
                 </Stack>
             </Accordion.Panel>

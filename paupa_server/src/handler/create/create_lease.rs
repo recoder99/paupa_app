@@ -1,12 +1,10 @@
 use std::{sync::Arc, time::Duration};
-use axum::{Json, extract::{Request, State}, http};
+use axum::{Json, extract::State, http};
 use axum_macros::debug_handler;
-use tower_cookies::Cookies;
-use url::Url;
 
-use crate::{AppState, paupa_database, structs::{LeasePostRequest, Leases}};
+use crate::{AppState, paupa_database, structs::LeasePostRequest};
 
-const empty_list : Vec<String> = Vec::new();
+const EMPTY_LIST : Vec<String> = Vec::new();
 
 #[debug_handler]
 pub async fn create_lease(
@@ -19,7 +17,7 @@ pub async fn create_lease(
     
     if insert_lease_db.is_err()
     {
-        return (http::StatusCode::INTERNAL_SERVER_ERROR, Json(empty_list));
+        return (http::StatusCode::INTERNAL_SERVER_ERROR, Json(EMPTY_LIST));
     }
 
     println!("lease added");
@@ -35,7 +33,7 @@ pub async fn create_lease(
         
         if presign_url.is_err() {
             println!("Error obtaining presign url in lease image upload");
-            return (http::StatusCode::INTERNAL_SERVER_ERROR, Json(empty_list));
+            return (http::StatusCode::INTERNAL_SERVER_ERROR, Json(EMPTY_LIST));
         }
 
         let uri = presign_url.unwrap().uri().clone();

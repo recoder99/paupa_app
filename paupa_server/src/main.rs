@@ -98,6 +98,7 @@ async fn main() {
         .route("/getleasereq", get(handler::read::get_lease_request))
         .route("/getuserinfo/{uuid}", get(get_user_info_by_uuid))
         .route("/logout", post(handler::authentication::logout))
+        .route("/respondleaserequest", post(handler::update::respond_lease_request))
         .route("/requestlease", post(handler::create::create_lease_request))
         .route_layer(axum::middleware::from_fn_with_state(appstate.clone(), middleware::authentication::session::verify))
         .route("/register", get(invalid_get).post(handler::authentication::register))

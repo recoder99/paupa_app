@@ -1,18 +1,16 @@
 use axum::extract::{
     State,
 };
-use axum::{Extension, http};
-use sqlx::query;
+use axum::http;
 use tower_cookies::{
     Cookies,
 };
-use crate::middleware::authentication::session::CurrentUser;
 use crate::{
     AppState
 };
 use std::sync::Arc;
 
-pub async fn logout(State(state) : State<Arc<AppState>>, Extension(current_user) : Extension<CurrentUser> ,cookie: Cookies) -> http::StatusCode {
+pub async fn logout(State(state) : State<Arc<AppState>>, cookie: Cookies) -> http::StatusCode {
 
     println!("test logout handler");
     let get_session_id = cookie.get("session_id");

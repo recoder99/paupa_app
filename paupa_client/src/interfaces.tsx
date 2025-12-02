@@ -58,3 +58,8 @@ export interface UserInfoLimited {
     first_name: String,
     last_name: String,
 }
+
+export interface RespondLeaseRequest {
+    user_lease_request_id : Number,
+    is_accept : boolean,
+}

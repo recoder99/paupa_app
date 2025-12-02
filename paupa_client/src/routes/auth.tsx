@@ -9,6 +9,7 @@ import {
   Center,
   Text,
   Title,
+  LoadingOverlay,
 } from "@mantine/core";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {type User} from "../interfaces"
@@ -18,8 +19,9 @@ import {
     isNotEmpty,
     useForm
 } from "@mantine/form"
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { authenticate, extractUserInfo } from "../api";
+import { useDisclosure } from "@mantine/hooks";
 
 export const Route = createFileRoute("/auth")({
   component: Auth,
@@ -28,40 +30,15 @@ export const Route = createFileRoute("/auth")({
 function Auth() {
 
     const [isFail, setIsFail] = useState<boolean>(false);
-
-    // const handleLogin = async (value : User) => {
-    //     const submitValue = {
-    //         "payload": {
-    //             "username": value.username,
-    //             "password": value.password
-    //         },
-    //         "csrf_token": "None"
-    //     };
-
-    //     await fetch('http://localhost/server/login', {
-    //         method: 'POST',
-    //         credentials: "include",
-    //         headers: {
-    //             'Content-Type': 'application/json'
-    //         },
-    //         body: JSON.stringify(submitValue),
-    //     }).then(
-    //         (response) => {
-    //             if (!response.ok) {
-    //                 setIsFail(true);
-    //                 return;
-    //             }
-
-    //             console.log("user authenticated!!");
-    //         }
-    //     );
-    // }
+    const [overlayVisible, {open, close}] = useDisclosure(false);
 
     const navigate = useNavigate();
 
     const loginMutation = useMutation({
       mutationFn: authenticate,
+      onMutate: open,
       onError: (e) => {
+        close();
         console.log(e.cause);
         setIsFail(true);
       },
@@ -96,6 +73,7 @@ function Auth() {
                 <Stack>
                   <Title order={1}>Welcome to MyPaupaApp</Title>
                   <Fieldset>
+                    <LoadingOverlay visible={overlayVisible} loaderProps={{children: 'Authenticating....'}} />
                     <TextInput
                       label="Username"
                       placeholder="jdcruz20"
