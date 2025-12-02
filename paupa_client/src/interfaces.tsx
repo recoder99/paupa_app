@@ -42,3 +42,19 @@ export interface LeaseRequest {
     lease_start: String,
     request_message : String
 }
+
+export interface UserLeaseRequest {
+    id: Number,
+    user_uuid: String,
+    leases_id: Number,
+    lease_start: Date,
+    request_message: String,
+    status_id: Number
+}
+
+export interface UserInfoLimited {
+    user_uuid : String,
+    username: String,
+    first_name: String,
+    last_name: String,
+}

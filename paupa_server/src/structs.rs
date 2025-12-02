@@ -2,6 +2,8 @@ use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Number;
 use sqlx::types::BigDecimal;
+use uuid::Uuid;
+
 
 #[derive(Deserialize)]
 pub struct User {
@@ -55,6 +57,14 @@ pub struct UserInfo {
     pub role : String,
 }
 
+#[derive(Deserialize, Serialize, Debug)]
+pub struct UserInfoLimited {
+    pub user_uuid : Uuid,
+    pub username: String,
+    pub first_name: String,
+    pub last_name: String,
+}
+
 #[derive(Deserialize, Serialize)]
 pub struct LeaseRequest {
     pub leases_id: Number,
@@ -65,7 +75,7 @@ pub struct LeaseRequest {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct UserLeaseRequest {
     pub id: i64,
-    pub user_id: i64,
+    pub user_uuid: Uuid,
     pub leases_id: i64,
     pub lease_start: NaiveDate,
     pub request_message: String,
@@ -82,4 +92,15 @@ pub struct RespondLeaseRequest {
 pub struct Session {
     pub id: String,
     pub expiry: DateTime<Utc>
+}
+
+#[derive(Deserialize)]
+pub struct Pagination {
+    pub page : usize,
+    pub per_page : usize
+}
+
+#[derive(Deserialize)]
+pub struct LeaseID {
+    pub id: i32
 }

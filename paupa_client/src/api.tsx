@@ -1,5 +1,5 @@
 import { da } from "zod/v4/locales";
-import type { LeaseQuery, User, UserInfo } from "./interfaces";
+import type { LeaseQuery, LeaseRequest, User, UserInfo, UserInfoLimited, UserLeaseRequest } from "./interfaces";
 
 export async function extractUserInfo() : Promise<UserInfo>{
     const data = await fetch(`${import.meta.env.VITE_API_URL}/getuserinfo`, {
@@ -15,17 +15,30 @@ export async function extractUserInfo() : Promise<UserInfo>{
     return await data.json();
 }
 
-export async function getLease() : Promise<LeaseQuery[]> {
-    const data = await fetch(`${import.meta.env.VITE_API_URL}/getleaselist`, {
+export async function getLease(id : Number) : Promise<LeaseQuery> {
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/getlease?id=${id}`, {
         method: 'GET',
         credentials: 'include'
       });
       if (!data.ok) {
-        throw new Error(`cannot obtain list of leases: ${data.status}`)
+        throw new Error(`cannot obtain lease: ${data.status}`)
       }
 
       const json_data = data.json();
       return json_data;
+}
+
+export async function getLeaseList() : Promise<Number[]> {
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/getleaselist`, {
+        method: 'GET',
+        credentials: 'include'
+    });
+
+    if (!data.ok) {
+        throw new Error(`cannot obtain list of leases: ${data.status}`)
+    }
+
+    return await data.json();
 }
 
 export async function authenticate(creds : User) : Promise<void> {
@@ -62,4 +75,28 @@ export async function logoutSession() : Promise<void> {
     }
 
     return;
+}
+
+export async function getUserLeaseRequest() : Promise<UserLeaseRequest[]> {
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/getleasereq`, {
+        method: 'GET',
+        credentials: 'include'
+    });
+
+    if (!data.ok) {
+        throw new Error(`cannot obtain lease request list: ${data.status}`);
+    }
+
+    return await data.json();
+}
+
+export async function getUserInfoLimited(uuid : String) : Promise<UserInfoLimited> {
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/getuserinfo/${uuid}`, {
+        method: 'GET',
+        credentials: 'include'
+    });
+
+    if (!data.ok) throw new Error(`cannot obtain user info: ${data.status}`);
+
+    return await data.json();
 }

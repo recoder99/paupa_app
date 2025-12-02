@@ -1,7 +1,11 @@
-mod user_info;
+mod get_user_info;
 mod leases;
 mod get_lease_request;
+mod query_param_test;
 
-pub use user_info::get_user_info_handler;
+pub use get_user_info::get_user_info;
 pub use leases::get_leases;
+pub use leases::get_lease;
+pub use leases::get_lease_list;
 pub use get_lease_request::get_lease_request;
+pub use query_param_test::param_test;

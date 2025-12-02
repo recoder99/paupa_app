@@ -5,6 +5,7 @@ import type { LeaseQuery } from "../interfaces";
 import { useDisclosure } from "@mantine/hooks";
 import { DateTimePicker } from '@mantine/dates'
 import ModalLeaseRequest from "./ModalLeaseRequest";
+import { getLease } from "../api";
 
 export interface LeasePageProps {
     leaseId : Number
@@ -13,19 +14,9 @@ export interface LeasePageProps {
 export default function LeasePage(props : LeasePageProps)
 {
     const {data, isError} = useQuery({
-    queryKey: ['leaseList'], 
-    queryFn: async () : Promise<LeaseQuery[]> => {
-      const data = await fetch(`${import.meta.env.VITE_API_URL}/getleaselist`, {
-        method: 'GET',
-        credentials: 'include'
-      });
-      if (!data.ok) {
-        throw new Error(`cannot obtain list of leases: ${data.status}`)
-      }
-
-      const json_data = data.json();
-      return json_data;
-    }});
+      queryFn: () => getLease(props.leaseId),
+      queryKey: ['lease', {id: props.leaseId}]
+    })
 
     const [modalOpened, { open, close }] = useDisclosure();
     
@@ -35,13 +26,9 @@ export default function LeasePage(props : LeasePageProps)
         );
     }
 
-    if (!data) return <Text>No lease found</Text>
+    if (!data) return <Text>No lease found or is invalid</Text>
 
-    const leaseInstance = data.find((lease) => lease.lease.id = props.leaseId)
-
-    if (!leaseInstance) return <Text>Invalid Lease</Text>
-
-    const slides = leaseInstance.img_url.map(
+    const slides = data.img_url.map(
         (image, index) => (
             <Carousel.Slide key={index}>
               <Image src={image} h={250} fit='contain' />
@@ -61,8 +48,8 @@ export default function LeasePage(props : LeasePageProps)
           </Carousel>
           <Flex justify='space-between' >
             <Stack gap={0}>
-              <Title order={2}>{leaseInstance.lease.name}</Title>
-              <Text size='xl'>Php. {leaseInstance.lease.price}</Text>
+              <Title order={2}>{data.lease.name}</Title>
+              <Text size='xl'>Php. {data.lease.price}</Text>
             </Stack>
             <Stack justify='center'>
                 <Button onClick={open}>Request</Button>
@@ -71,11 +58,11 @@ export default function LeasePage(props : LeasePageProps)
           <Stack>
             <Title order={3}>Description</Title>
             <Text>
-                {leaseInstance.lease.description}
+                {data.lease.description}
             </Text>
           </Stack>
         </Stack>
-        <ModalLeaseRequest isOpened={modalOpened} onClose={close} lease_id={leaseInstance.lease.id}/>
+        <ModalLeaseRequest isOpened={modalOpened} onClose={close} lease_id={data.lease.id}/>
       </>
 
     );

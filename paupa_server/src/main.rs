@@ -36,6 +36,8 @@ use tower_http::cors::{Any, CorsLayer};
 
 use structs::*;
 
+use crate::paupa_database::user_query::get_user_info_by_uuid;
+
 struct AppState {
     csrf_instance: Csrf,
     db_pool: Pool<Postgres>,
@@ -89,10 +91,12 @@ async fn main() {
 
     // build our application with a single router
     let app = Router::new()
-        .route("/getuserinfo", get(handler::read::get_user_info_handler))
+        .route("/getuserinfo", get(handler::read::get_user_info))
         .route("/createlease", post(handler::create::create_lease))
-        .route("/getleaselist", get(handler::read::get_leases))
+        .route("/getlease", get(handler::read::get_lease))
+        .route("/getleaselist", get(handler::read::get_lease_list))
         .route("/getleasereq", get(handler::read::get_lease_request))
+        .route("/getuserinfo/{uuid}", get(get_user_info_by_uuid))
         .route("/logout", post(handler::authentication::logout))
         .route("/requestlease", post(handler::create::create_lease_request))
         .route_layer(axum::middleware::from_fn_with_state(appstate.clone(), middleware::authentication::session::verify))
@@ -101,6 +105,7 @@ async fn main() {
         // .route("/csrf", get(csrf_token_request))
         .route("/login", post(handler::authentication::login))
         .route("/test", post(json_test))
+        .route("/paramtest", get(handler::read::param_test))
         
         .with_state(appstate)
         .layer(

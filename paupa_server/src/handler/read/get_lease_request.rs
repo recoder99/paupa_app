@@ -22,11 +22,14 @@ pub async fn get_lease_request(
         UserLeaseRequest,
         "
         SELECT
-        id,
-        user_id, leases_id, 
-        lease_start, request_message, 
-        status_id 
+        user_lease_request.id,
+        users.uuid AS user_uuid,
+        user_lease_request.leases_id, 
+        user_lease_request.lease_start,
+        user_lease_request.request_message, 
+        user_lease_request.status_id 
         FROM user_lease_request
+        INNER JOIN users on user_lease_request.user_id=users.user_id;
         "
     ).fetch_all(&state.db_pool).await;
 
