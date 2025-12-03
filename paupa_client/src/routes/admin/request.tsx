@@ -47,7 +47,7 @@ function RouteComponent() {
   );
 
   let rejected_request = leaseRequestData.data.filter( (leasereq) => {
-    if (leasereq.status_id == 2) return leasereq;
+    if (leasereq.status_id == 3) return leasereq;
   }).map(
     (leaseReq, index) => (
       <RequestItem lease_req={leaseReq} key={index}/>
