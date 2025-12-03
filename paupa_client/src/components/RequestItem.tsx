@@ -1,7 +1,7 @@
 import { Accordion, Avatar, Button, Group, Stack, Text } from "@mantine/core";
 import React from "react";
 import { LeaseCard } from "./LeaseCard";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getUserInfoLimited, getUserLeaseRequest, postResponseLeaseRequest } from "../api";
 import type { LeaseRequest, RespondLeaseRequest, UserLeaseRequest } from "../interfaces";
 
@@ -10,13 +10,18 @@ export interface RequestItemProps {
 }
 export function RequestItem(props : RequestItemProps) {
 
+    const queryClient = useQueryClient();
+
     const userQuery = useQuery({
         queryKey: ['userInfoLimited', {id: props.lease_req.user_uuid}],
-        queryFn: () => getUserInfoLimited(props.lease_req.user_uuid)
+        queryFn: () => getUserInfoLimited(props.lease_req.user_uuid),
     });
 
     const leaseRespond = useMutation({
         mutationFn: postResponseLeaseRequest,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['userLeaseRequest']});
+        }
     })
 
     if (!userQuery.data) return <Text>Cannot obtain user info</Text>
