@@ -14,7 +14,8 @@ pub async fn get_balance(
     let bills_query = sqlx::query!(
         "
         SELECT lease_bills.amount,
-        lease_bills.user_leases_id
+        lease_bills.user_leases_id,
+        lease_bills.next_billing_period
         FROM lease_bills 
         INNER JOIN user_leases 
         ON user_leases_id = user_leases.id
@@ -29,13 +30,14 @@ pub async fn get_balance(
     }
 
     let bills = bills_query.unwrap();
-    let mut new_amount = BigDecimal::zero();
 
     for bill in bills {
-        
+        lease_balance.push(LeaseBalance { 
+            user_lease_id:  bill.user_leases_id,
+            next_billing_date: bill.next_billing_period, 
+            amount: bill.amount });
     }
-
+    
     return (http::StatusCode::OK, Json(lease_balance));
-
     
 }

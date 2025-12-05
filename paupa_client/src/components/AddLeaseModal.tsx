@@ -53,8 +53,6 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
       });
 
       type PostLeaseFormType = z.infer<typeof addLeaseSchema>;
-
-      
     
       const leaseForm = useForm<PostLeaseFormType>({
         validateInputOnChange: true,

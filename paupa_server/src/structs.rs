@@ -111,3 +111,24 @@ pub struct LeaseBalance {
     pub next_billing_date: NaiveDate,
     pub amount: BigDecimal
 }
+
+#[derive(Serialize, Deserialize)]
+pub struct PaymentRequest {
+    pub user_lease_id: i64,
+    pub payment_method: String,
+    pub amount : BigDecimal,
+    pub ref_no : String,
+    pub proof_of_payment: Vec<String>
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct PresignResponse {
+    pub path: String,
+    pub presign_url: String
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct PaymentMethod {
+    pub id: i64,
+    pub name: String
+}

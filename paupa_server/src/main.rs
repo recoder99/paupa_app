@@ -91,6 +91,7 @@ async fn main() {
 
     // build our application with a single router
     let app = Router::new()
+        .route("/getbalance", get(handler::read::get_balance))
         .route("/getuserinfo", get(handler::read::get_user_info))
         .route("/createlease", post(handler::create::create_lease))
         .route("/getlease", get(handler::read::get_lease))
@@ -100,6 +101,7 @@ async fn main() {
         .route("/logout", post(handler::authentication::logout))
         .route("/respondleaserequest", post(handler::update::respond_lease_request))
         .route("/requestlease", post(handler::create::create_lease_request))
+        .route("/getpaymentmethod", get(handler::read::get_payment_methods))
         .route_layer(axum::middleware::from_fn_with_state(appstate.clone(), middleware::authentication::session::verify))
         .route("/register", get(invalid_get).post(handler::authentication::register))
         .route("/csrfcheck", get(csrf_token_check))

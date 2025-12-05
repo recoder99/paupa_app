@@ -21,12 +21,12 @@ export interface UserInfo {
 
 export interface ImageMetadata {
     name: String,
-    size: Number,
+    size: number,
     img_type: String,
 }
 
 export interface Lease {
-    id: Number,
+    id: number,
     name: String,
     price : number,
     description: String,
@@ -38,18 +38,18 @@ export interface LeaseQuery {
 }
 
 export interface LeaseRequest {
-    leases_id: Number,
+    leases_id: number,
     lease_start: String,
     request_message : String
 }
 
 export interface UserLeaseRequest {
-    id: Number,
+    id: number,
     user_uuid: String,
-    leases_id: Number,
+    leases_id: number,
     lease_start: Date,
     request_message: String,
-    status_id: Number
+    status_id: number
 }
 
 export interface UserInfoLimited {
@@ -60,6 +60,30 @@ export interface UserInfoLimited {
 }
 
 export interface RespondLeaseRequest {
-    user_lease_request_id : Number,
+    user_lease_request_id : number,
     is_accept : boolean,
+}
+
+export interface LeaseBalance {
+    user_lease_id: number,
+    next_billing_date: String,
+    amount: number
+}
+
+export interface PaymentRequest {
+    user_lease_id: number,
+    payment_method: String,
+    amount : number,
+    ref_no : String,
+    proof_of_payment: String[]
+}
+
+export interface PaymentMethod {
+    id: number,
+    name: String
+}
+
+export interface PresignResponse {
+    path: String,
+    presign_url: String
 }

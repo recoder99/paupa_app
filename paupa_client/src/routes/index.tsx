@@ -5,6 +5,7 @@ import MainAppShell from '../components/MainAppShell';
 import { AppShell, Button, Card, Flex, Group, Stack, Title } from '@mantine/core';
 import UserCard from '../components/UserCard';
 import UserNavbar from '../components/UserNavbar';
+import BalanceCard from '../components/BalanceCard';
 
 
 async function isAuthenticated() : Promise<boolean> {
@@ -42,17 +43,7 @@ function About() {
         <AppShell.Main>
           <Stack gap='lg'>
             {/* <Title>Welcome</Title> */}
-            <Card withBorder>
-              <Flex wrap='wrap' direction='row' justify='space-between'>
-                <Stack>
-                  <Title order={4}>Your balance:</Title>
-                  <Title order={2}>Php. 43, 242</Title>
-                </Stack>
-                <Group>
-                  <Button>Pay now</Button>
-                </Group>
-              </Flex>
-            </Card>
+            <BalanceCard />
             <Stack>
               <Title order={4}>Recent Transactions</Title>
 

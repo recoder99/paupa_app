@@ -28,27 +28,33 @@ pub async fn register(db_pool : &Pool<Postgres>, info : CreateUser) -> Result<()
             info.user_info.username,
             hashed_pwd)
             .fetch_one(db_pool)
-            .await?;
+            .await;
 
+        if res_init.is_err() {
+            println!("Error creating user:");
+            return Err(res_init.unwrap_err());
+        }
+
+        let new_user = res_init.unwrap();
 
         sqlx::query!(
             "
             INSERT INTO users_personal_name (user_id, first_name, last_name) VALUES ($1, $2, $3);
-            ", res_init.user_id, info.personal_info.first_name, info.personal_info.last_name
+            ", new_user.user_id, info.personal_info.first_name, info.personal_info.last_name
         ).execute(db_pool).await?;
 
         sqlx::query!(
             "
             INSERT INTO phone_number (user_id, phone_number) VALUES ($1, $2)
-            ", res_init.user_id, info.personal_info.phone_number
+            ", new_user.user_id, info.personal_info.phone_number
         ).execute(db_pool).await?;
 
-        if res_init.user_id == 1 { //If the user is the first user, set the user to admin
+        if new_user.user_id == 1 { //If the user is the first user, set the user to admin
             println!("First user!! will set as admin");
             let role_query = sqlx::query!(
                 "
                 INSERT INTO user_roles(user_id, role_id) VALUES ($1, 1);
-                ", res_init.user_id
+                ", new_user.user_id
             ).execute(db_pool).await;
 
             if role_query.is_err() {
@@ -60,7 +66,7 @@ pub async fn register(db_pool : &Pool<Postgres>, info : CreateUser) -> Result<()
             let role_query = sqlx::query!(
                 "
                 INSERT INTO user_roles(user_id, role_id) VALUES ($1, 2);
-                ", res_init.user_id
+                ", new_user.user_id
             ).execute(db_pool).await;
 
             if role_query.is_err() {
