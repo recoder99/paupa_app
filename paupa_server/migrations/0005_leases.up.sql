@@ -1,7 +1,7 @@
 -- Add up migration script here
 CREATE TABLE IF NOT EXISTS leases (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(500),
-    price DECIMAL(12,2),
-    description TEXT
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(500) NOT NULL,
+    price DECIMAL(12,2) NOT NULL,
+    description TEXT NOT NULL
 );

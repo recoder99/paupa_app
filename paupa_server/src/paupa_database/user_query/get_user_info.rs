@@ -35,7 +35,7 @@ pub async fn get_user_info(db_pool : &Pool<Postgres>,
 
     let final_res = UserInfo {
         personal_info: p_info,
-        role: role_name_query.unwrap().name.expect("Role should exist")
+        role: role_name_query.unwrap().name
     };
 
     Ok(final_res)

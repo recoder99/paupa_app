@@ -2,7 +2,10 @@ mod get_user_info;
 mod leases;
 mod get_lease_request;
 mod query_param_test;
+mod get_balance;
 
+
+pub use get_balance::get_balance;
 pub use get_user_info::get_user_info;
 pub use leases::get_leases;
 pub use leases::get_lease;

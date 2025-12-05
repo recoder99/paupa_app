@@ -7,7 +7,7 @@ use crate::{AppState, paupa_database::authentication::authenticate_session};
 
 #[derive(Clone)]
 pub struct CurrentUser {
-    pub user_id: i32,
+    pub user_id: i64,
     pub role_id: i32,
 }
 

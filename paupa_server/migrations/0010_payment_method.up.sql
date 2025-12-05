@@ -1,7 +1,7 @@
 -- Add up migration script here
 CREATE TABLE IF NOT EXISTS payment_method (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(50)
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
 );
 INSERT INTO payment_method(name) VALUES ('Cash');
 INSERT INTO payment_method(name) VALUES ('Bank Transfer');

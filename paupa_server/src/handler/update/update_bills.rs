@@ -38,7 +38,7 @@ async fn update_bills(
 
     for bill in recent_bills {
         let now = Utc::now().date_naive();
-        let next_billing_period = bill.next_billing_period.expect("");
+        let next_billing_period = bill.next_billing_period;
         
         if !(next_billing_period < now) {
             continue;
@@ -52,7 +52,7 @@ async fn update_bills(
             INNER JOIN user_leases
             ON leases.id = user_leases.leases_id
             WHERE user_leases.id=$1
-            ", bill.user_leases_id.expect("").to_i32()
+            ", bill.user_leases_id
         ).fetch_one(&state.db_pool).await;
 
         if lease_req.is_err() {
@@ -63,11 +63,11 @@ async fn update_bills(
         let lease = lease_req.unwrap();
 
             //if bill is not settled, it should be added to the new bill
-        if !bill.is_settled.expect("") {
-            new_amount += bill.amount.expect("");
+        if !bill.is_settled {
+            new_amount += bill.amount;
         }
 
-        new_amount += lease.price.expect("");
+        new_amount += lease.price;
 
         //settle excess payments
         let excess_payemnts_req = sqlx::query!(
@@ -89,7 +89,7 @@ async fn update_bills(
 
         if !excess_payments.is_empty() {
             for payment in excess_payments {
-                new_amount -= payment.amount.expect("");
+                new_amount -= payment.amount;
             }
 
             let settle_excess_req = sqlx::query!(

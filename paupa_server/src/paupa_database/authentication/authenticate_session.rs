@@ -33,7 +33,7 @@ pub async fn authenticate_session(db_pool : &Pool<Postgres>, session_id: String)
 
     let query_res = query.unwrap();
 
-    let expiry = &query_res.expires.unwrap();
+    let expiry = &query_res.expires;
     let now = Utc::now();
 
     let diff = expiry.clone() - now;
@@ -45,7 +45,7 @@ pub async fn authenticate_session(db_pool : &Pool<Postgres>, session_id: String)
 
     Ok(CurrentUser {
         user_id: query_res.user_id,
-        role_id: query_res.role_id.expect("role must exist")
+        role_id: query_res.role_id
     })
 
     

@@ -83,9 +83,9 @@ pub async fn get_leases(State(state) : State<Arc<AppState>>, cookie: Cookies) ->
         let new_lease_query = LeaseQuery {
             lease: Leases {
                 id: Into::into(lease.id),
-                name: lease.name.expect(""),
-                description: lease.description.expect(""),
-                price: lease.price.expect(""),
+                name: lease.name,
+                description: lease.description,
+                price: lease.price,
             },
             img_url: img_urls
         };
@@ -156,9 +156,9 @@ pub async fn get_lease(
     let new_lease_query = LeaseQuery {
         lease: Leases {
             id: Into::into(req_res.id),
-            name: req_res.name.expect(""),
-            description: req_res.description.expect(""),
-            price: req_res.price.expect(""),
+            name: req_res.name,
+            description: req_res.description,
+            price: req_res.price,
         },
         img_url: img_urls
     };
@@ -169,17 +169,17 @@ pub async fn get_lease(
 #[debug_handler]
 pub async fn get_lease_list(
     State(state) : State<Arc<AppState>>
-) -> (http::StatusCode, Json<Vec<i32>>) {
+) -> (http::StatusCode, Json<Vec<i64>>) {
     let req = sqlx::query!(
-        "SELECT id FROM leases"
+        "SELECT leases.id FROM leases"
     ).fetch_all(&state.db_pool).await;
 
     if req.is_err() {
         
-        return (http::StatusCode::INTERNAL_SERVER_ERROR, Json(Vec::<i32>::new()));
+        return (http::StatusCode::INTERNAL_SERVER_ERROR, Json(Vec::<i64>::new()));
     }
 
-    let mut ids : Vec<i32> = Vec::new();
+    let mut ids : Vec<i64> = Vec::new();
 
     for id in req.unwrap() {
         ids.push(id.id);

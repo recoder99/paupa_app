@@ -84,7 +84,7 @@ pub struct UserLeaseRequest {
 
 #[derive(Serialize, Deserialize)]
 pub struct RespondLeaseRequest {
-    pub user_lease_request_id : i32,
+    pub user_lease_request_id : i64,
     pub is_accept : bool,
 }
 
@@ -102,5 +102,12 @@ pub struct Pagination {
 
 #[derive(Deserialize)]
 pub struct LeaseID {
-    pub id: i32
+    pub id: i64
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct LeaseBalance {
+    pub user_lease_id: i64,
+    pub next_billing_date: NaiveDate,
+    pub amount: BigDecimal
 }
