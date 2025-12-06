@@ -9,7 +9,7 @@ import { useMutation } from "@tanstack/react-query";
 export interface ModalLeaseRequestProps {
     isOpened : boolean,
     onClose : () => void,
-    lease_id : Number
+    lease_id : number
 }
 
 export default function ModalLeaseRequest(props : ModalLeaseRequestProps)

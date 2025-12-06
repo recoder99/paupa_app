@@ -1,5 +1,4 @@
-import { da } from "zod/v4/locales";
-import type { LeaseBalance, LeaseQuery, LeaseRequest, PaymentMethod, RespondLeaseRequest, User, UserInfo, UserInfoLimited, UserLeaseRequest } from "./interfaces";
+import type { LeaseBalance, LeaseQuery, LeaseRequest, PaymentMethod, RespondLeaseRequest, User, UserInfo, UserInfoLimited, UserLease, UserLeaseRequest } from "./interfaces";
 
 export async function extractUserInfo() : Promise<UserInfo>{
     const data = await fetch(`${import.meta.env.VITE_API_URL}/getuserinfo`, {
@@ -134,5 +133,18 @@ export async function getPaymentMethod() : Promise<PaymentMethod[]> {
     });
 
     if (!data.ok) throw new Error(`cannot obtain payment methods: ${data.status}`);
+    return await data.json();
+}
+
+export async function getUserLease() : Promise<UserLease[]> {
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/getuserlease`, {
+        method: 'GET',
+        credentials: 'include'
+    });
+
+    if (!data.ok) {
+        throw new Error(`cannot obtain user_leases: ${data.status}`);
+    }
+
     return await data.json();
 }

@@ -93,6 +93,7 @@ async fn main() {
     let app = Router::new()
         .route("/getbalance", get(handler::read::get_balance))
         .route("/getuserinfo", get(handler::read::get_user_info))
+        .route("/getuserlease", get(handler::read::get_user_lease))
         .route("/createlease", post(handler::create::create_lease))
         .route("/getlease", get(handler::read::get_lease))
         .route("/getleaselist", get(handler::read::get_lease_list))

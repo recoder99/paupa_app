@@ -87,3 +87,9 @@ export interface PresignResponse {
     path: String,
     presign_url: String
 }
+
+export interface UserLease {
+    id: number,
+    lease_id: number,
+    name: String
+}

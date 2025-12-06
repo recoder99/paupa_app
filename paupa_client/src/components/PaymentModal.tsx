@@ -3,7 +3,11 @@ import { Button, CloseButton, Group, Image, Modal, NativeSelect, NumberInput, St
 import { Dropzone, IMAGE_MIME_TYPE, type FileWithPath } from "@mantine/dropzone";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { getPaymentMethod } from "../api";
+import { getPaymentMethod, getUserLease } from "../api";
+import { zod4Resolver } from "mantine-form-zod-resolver";
+import { isNotEmpty, useForm } from "@mantine/form";
+import z from "zod";
+import type { PaymentRequest } from '../interfaces'
 
 export interface PaymentModalProps {
     opened : boolean,
@@ -18,10 +22,22 @@ export default function PaymentModal(props : PaymentModalProps) {
         queryFn: getPaymentMethod,
         initialData: []
     });
+
+    const userLeasesQuery = useQuery({
+        queryKey: ['userLease'],
+        queryFn: getUserLease,
+        initialData: []
+    });
+
+    const userLeases = userLeasesQuery.data.map(
+        (userLease, index) => (
+            <option key={index} value={userLease.id}>{userLease.id} {userLease.name}</option>
+        )
+    )
     
     const paymentMethod = paymentMethodQuery.data.map(
         (method, index) => (
-            <option value={method.id}>{method.name}</option>
+            <option key={index}  value={method.id}> {method.id} {method.name}</option>
         )
     );
 
@@ -48,29 +64,86 @@ export default function PaymentModal(props : PaymentModalProps) {
         </Carousel.Slide>
       );
     });
+
+    // const paymentRequestSchema = z.object({
+    //     lease_id: z.string().nullish(),
+    //     payment_method: z.string().nullish(),
+    //     payment_amount: z.number(),
+    //     ref_no: z.string().min(5, "must be 5 chacters or below")
+    // });
+
+    // type PaymentRequestFormType = z.infer<typeof paymentRequestSchema>;
+    interface PaymentRequestForm {
+        user_lease_id: number,
+        payment_method: String,
+        amount : number,
+        ref_no : String
+    }
+
+    const paymentForm = useForm<PaymentRequestForm>({
+        initialValues: {
+            user_lease_id: 0,
+            amount: 0,
+            payment_method: '',
+            ref_no: '',
+        },
+        validate: {
+            user_lease_id: isNotEmpty(),
+            amount: isNotEmpty(),
+            payment_method: isNotEmpty(),
+            ref_no: isNotEmpty()
+        },
+    })
+
+    const handleSubmit = (value : PaymentRequestForm) => {
+        if (files.length < 1) {
+            console.log("no proof of payment uploaded");
+            return;
+        }
+        console.log("valid form!!")
+
+        //upload files to s3
+        
+    }
     
     return (
         <Modal 
           title='Send Payment Request'
           opened={props.opened}
           onClose={props.onClose}>
-            <form>
+            <form onSubmit={paymentForm.onSubmit((value) => handleSubmit(value))}>
                 <Stack>
                     <NativeSelect
-                        label="Select Lease"
-                        data={['Test1', 'Test2', 'Test3']} 
-                    />
-                    <NativeSelect label="Payment Method">
+                    label="Select Lease"
+                    key={paymentForm.key('lease_id')}
+                    {... paymentForm.getInputProps('lease_id')}>
+                    {userLeases}
+                    </NativeSelect>
+                    
+                    <NativeSelect 
+                    label="Payment Method"
+                    key={paymentForm.key('payment_method')}
+                    {... paymentForm.getInputProps('payment_method')}
+                    >
                         {paymentMethod}
                     </NativeSelect>
+
                     <NumberInput
                         label="Payment Amount"
+                        key={paymentForm.key('payment_amount')}
+                        {... paymentForm.getInputProps('payment_amount')}
                     />
+                    
                     <TextInput
                         label="Reference Number/ID"
-                        description="e.g gcash payment reference no., back transfer id, etc.."
+                        description="Please include dashes as much as possible"
+                        key={paymentForm.key('ref_no')}
+                        {... paymentForm.getInputProps('ref_no')}
                     />
-                    <Text>Proof of payment</Text>
+                    <Stack gap={0}>
+                        <Text size='sm'>Proof of payment (Required)</Text>
+                        <Text hidden={files.length > 0} c='red' size='xs'>Proof of payment images required</Text>
+                    </Stack>
                     <Dropzone
                     onDrop={addFiles}
                     onReject={(files) => console.log('rejected files', files)}
@@ -88,6 +161,7 @@ export default function PaymentModal(props : PaymentModalProps) {
                         </div>
                     </Group>
                     </Dropzone>
+                    
                     <Carousel
                     withIndicators
                     height={200}
@@ -98,7 +172,7 @@ export default function PaymentModal(props : PaymentModalProps) {
                     >
                     {previews}
                     </Carousel>
-                    <Button type='submit'>Send Payment Request</Button>
+                    <Button type='submit' disabled={!paymentForm.isValid || files.length < 1}>Send Payment Request</Button>
                 </Stack>
             </form>
         </Modal>

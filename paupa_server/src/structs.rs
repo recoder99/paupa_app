@@ -132,3 +132,10 @@ pub struct PaymentMethod {
     pub id: i64,
     pub name: String
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct UserLease {
+    pub id: i64,
+    pub lease_id: i64,
+    pub name: String
+}
