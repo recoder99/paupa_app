@@ -112,10 +112,10 @@ pub struct LeaseBalance {
     pub amount: BigDecimal
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct PaymentRequest {
     pub user_lease_id: i64,
-    pub payment_method: String,
+    pub payment_method: i64,
     pub amount : BigDecimal,
     pub ref_no : String,
     pub proof_of_payment: Vec<String>
@@ -139,3 +139,4 @@ pub struct UserLease {
     pub lease_id: i64,
     pub name: String
 }
+

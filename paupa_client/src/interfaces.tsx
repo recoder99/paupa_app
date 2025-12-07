@@ -72,7 +72,7 @@ export interface LeaseBalance {
 
 export interface PaymentRequest {
     user_lease_id: number,
-    payment_method: String,
+    payment_method: number,
     amount : number,
     ref_no : String,
     proof_of_payment: String[]

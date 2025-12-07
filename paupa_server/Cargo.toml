@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 argon2 = "0.5.3"
-axum = "0.8.6"
+axum = { version = "0.8.6", features = ["tracing"] }
 axum-extra = { version = "0.10.3", features = ["cookie"] }
 axum-macros = "0.5.0"
 base64 = "0.22.1"

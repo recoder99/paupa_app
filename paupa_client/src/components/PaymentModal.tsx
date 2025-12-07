@@ -1,13 +1,14 @@
 import { Carousel } from "@mantine/carousel";
 import { Button, CloseButton, Group, Image, Modal, NativeSelect, NumberInput, Stack, Text, Textarea, TextInput } from "@mantine/core"
 import { Dropzone, IMAGE_MIME_TYPE, type FileWithPath } from "@mantine/dropzone";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { getPaymentMethod, getUserLease } from "../api";
+import { getPaymentMethod, getUserLease, postPayment, requestUploadImage } from "../api";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { isNotEmpty, useForm } from "@mantine/form";
 import z from "zod";
-import type { PaymentRequest } from '../interfaces'
+import type { ImageMetadata, PaymentRequest, PresignResponse } from '../interfaces'
+import { meta } from "zod/v4/core";
 
 export interface PaymentModalProps {
     opened : boolean,
@@ -28,6 +29,13 @@ export default function PaymentModal(props : PaymentModalProps) {
         queryFn: getUserLease,
         initialData: []
     });
+
+    const paymentRequestMutation = useMutation({
+        mutationFn: postPayment,
+        onSuccess: () => {
+            props.onClose();
+        }
+    })
 
     const userLeases = userLeasesQuery.data.map(
         (userLease, index) => (
@@ -65,17 +73,9 @@ export default function PaymentModal(props : PaymentModalProps) {
       );
     });
 
-    // const paymentRequestSchema = z.object({
-    //     lease_id: z.string().nullish(),
-    //     payment_method: z.string().nullish(),
-    //     payment_amount: z.number(),
-    //     ref_no: z.string().min(5, "must be 5 chacters or below")
-    // });
-
-    // type PaymentRequestFormType = z.infer<typeof paymentRequestSchema>;
     interface PaymentRequestForm {
         user_lease_id: number,
-        payment_method: String,
+        payment_method: number,
         amount : number,
         ref_no : String
     }
@@ -84,26 +84,68 @@ export default function PaymentModal(props : PaymentModalProps) {
         initialValues: {
             user_lease_id: 0,
             amount: 0,
-            payment_method: '',
+            payment_method: 0,
             ref_no: '',
         },
         validate: {
-            user_lease_id: isNotEmpty(),
+            user_lease_id: (value) => value == 0 ? "Select lease id" : null,
             amount: isNotEmpty(),
-            payment_method: isNotEmpty(),
+            payment_method: (value) => value == 0 ? "Select lease id" : null,
             ref_no: isNotEmpty()
         },
     })
 
-    const handleSubmit = (value : PaymentRequestForm) => {
+    const handleSubmit = async (value : PaymentRequestForm) => {
         if (files.length < 1) {
             console.log("no proof of payment uploaded");
             return;
         }
+        console.log(value);
         console.log("valid form!!")
 
+        let metadata_list : ImageMetadata[] = [];
+
         //upload files to s3
-        
+        for (const img of files) {
+            let metadata : ImageMetadata = {
+                name: img.name,
+                size: img.size,
+                img_type: img.type
+            }
+            
+            metadata_list.push(metadata);
+        }
+
+        //fetches presign urls from server
+        let presign_urls : PresignResponse[] = await requestUploadImage(metadata_list);
+
+        //upload images to presign urls
+        for (const presign of presign_urls) {
+
+            let put_req = await fetch(presign.presign_url.toString(), {
+                method: 'PUT',
+                body: files[presign_urls.indexOf(presign)]
+            })
+
+            if (!put_req.ok){
+                throw new Error(`cannot upload image: ${put_req.status}`);
+            }
+        }
+
+        let paths : String[] = []
+        presign_urls.map((value) => paths.push(value.path));
+
+        //finally, fetches the whole payment request to the database
+        let payment_request : PaymentRequest = {
+            user_lease_id: value.user_lease_id,
+            payment_method: value.payment_method,
+            amount: value.amount,
+            ref_no: value.ref_no,
+            proof_of_payment: paths
+        }
+
+
+        paymentRequestMutation.mutate(payment_request);
     }
     
     return (
@@ -114,10 +156,12 @@ export default function PaymentModal(props : PaymentModalProps) {
             <form onSubmit={paymentForm.onSubmit((value) => handleSubmit(value))}>
                 <Stack>
                     <NativeSelect
-                    label="Select Lease"
-                    key={paymentForm.key('lease_id')}
-                    {... paymentForm.getInputProps('lease_id')}>
-                    {userLeases}
+                    label="Lease"
+                    key={paymentForm.key('user_lease_id')}
+                    {... paymentForm.getInputProps('user_lease_id')}
+                    >
+                        <option value={0}>-----</option>
+                        {userLeases}
                     </NativeSelect>
                     
                     <NativeSelect 
@@ -125,13 +169,14 @@ export default function PaymentModal(props : PaymentModalProps) {
                     key={paymentForm.key('payment_method')}
                     {... paymentForm.getInputProps('payment_method')}
                     >
+                        <option value={0}>-----</option>
                         {paymentMethod}
                     </NativeSelect>
 
                     <NumberInput
                         label="Payment Amount"
-                        key={paymentForm.key('payment_amount')}
-                        {... paymentForm.getInputProps('payment_amount')}
+                        key={paymentForm.key('amount')}
+                        {... paymentForm.getInputProps('amount')}
                     />
                     
                     <TextInput
@@ -172,7 +217,9 @@ export default function PaymentModal(props : PaymentModalProps) {
                     >
                     {previews}
                     </Carousel>
-                    <Button type='submit' disabled={!paymentForm.isValid || files.length < 1}>Send Payment Request</Button>
+                    <Button 
+                        type='submit' 
+                        disabled={!paymentForm.isValid() || files.length < 1}>Send Payment Request</Button>
                 </Stack>
             </form>
         </Modal>
