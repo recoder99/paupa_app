@@ -74,9 +74,7 @@ pub async fn update_bills(
         "
             SELECT amount FROM payments
             WHERE user_lease_id=$1 
-            AND is_verified=true
-            AND is_settled=false
-            AND is_remainder=true
+            AND status = 3
         ", bill.user_leases_id
         ).fetch_all(&state.db_pool).await;
 
@@ -95,8 +93,8 @@ pub async fn update_bills(
             let settle_excess_req = sqlx::query!(
                 "
                 UPDATE payments
-                SET is_settled=true
-                WHERE is_remainder=true
+                SET status = 4
+                WHERE status = 3
                 "
             ).execute(&state.db_pool).await;
 
@@ -112,9 +110,9 @@ pub async fn update_bills(
                 "
                 INSERT INTO 
                 payments
-                (amount, is_verified, is_remainder, user_lease_id)
-                VALUES ($1, $2, $3, $4);
-                ",new_amount.abs(), true, true, bill.user_leases_id
+                (amount, status, user_lease_id)
+                VALUES ($1, 3, $2);
+                ",new_amount.abs(), bill.user_leases_id
             ).execute(&state.db_pool).await;
 
             if create_excess_payment.is_err() {

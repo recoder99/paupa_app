@@ -83,6 +83,12 @@ pub struct UserLeaseRequest {
 }
 
 #[derive(Serialize, Deserialize)]
+pub struct RespondPaymentRequest {
+    pub payment_id : i64,
+    pub is_accept : bool
+}
+
+#[derive(Serialize, Deserialize)]
 pub struct RespondLeaseRequest {
     pub user_lease_request_id : i64,
     pub is_accept : bool,
@@ -125,8 +131,7 @@ pub struct PaymentRequest {
 pub struct PaymentRequestInfo {
     pub user_uuid : Uuid,
     pub payment_request: PaymentRequest,
-    pub is_verified : bool,
-    pub is_settled : bool,
+    pub status: String
 }
 
 #[derive(Serialize, Deserialize)]

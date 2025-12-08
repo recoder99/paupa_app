@@ -1,2 +1,4 @@
 -- Add down migration script here
-DROP TABLE payments;
+DROP TABLE IF EXISTS payments;
+
+DROP TABLE IF EXISTS payment_status;

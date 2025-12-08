@@ -12,11 +12,11 @@ pub async fn get_payment_request(
 
     let payments_query = sqlx::query!(
         "
-        SELECT payments.id, amount, payment_method.name AS payment_method, is_verified, ref_no, users.uuid AS user_uuid,
-        is_settled, user_leases.uuid FROM payments
+        SELECT payments.id, amount, payment_method.name AS payment_method, payment_status.name AS status, ref_no, users.uuid AS user_uuid, user_leases.uuid FROM payments
         INNER JOIN user_leases ON user_lease_id = user_leases.id
         INNER JOIN payment_method ON method = payment_method.id
         INNER JOIN users ON user_leases.user_id = users.user_id
+        INNER JOIN payment_status ON payment_status.id = payments.status
         "
     ).fetch_all(&state.db_pool).await;
 
@@ -67,8 +67,7 @@ pub async fn get_payment_request(
         let prequest_info = PaymentRequestInfo {
             user_uuid: payment.user_uuid,
             payment_request: payment_request,
-            is_settled: payment.is_settled,
-            is_verified: payment.is_verified
+            status: payment.status
         };
 
         response.push(prequest_info);
