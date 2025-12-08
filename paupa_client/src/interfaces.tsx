@@ -16,47 +16,47 @@ export interface Request {
 
 export interface UserInfo {
     personal_info : PersonalInformation
-    role : String
+    role : string
 }
 
 export interface ImageMetadata {
-    name: String,
+    name: string,
     size: number,
-    img_type: String,
+    img_type: string,
 }
 
 export interface Lease {
     id: number,
-    name: String,
+    name: string,
     price : number,
-    description: String,
+    description: string,
 }
 
 export interface LeaseQuery {
     lease: Lease,
-    img_url: String[]
+    img_url: string[]
 }
 
 export interface LeaseRequest {
     leases_id: number,
-    lease_start: String,
-    request_message : String
+    lease_start: string,
+    request_message : string
 }
 
 export interface UserLeaseRequest {
     id: number,
-    user_uuid: String,
+    user_uuid: string,
     leases_id: number,
     lease_start: Date,
-    request_message: String,
+    request_message: string,
     status_id: number
 }
 
 export interface UserInfoLimited {
-    user_uuid : String,
-    username: String,
-    first_name: String,
-    last_name: String,
+    user_uuid : string,
+    username: string,
+    first_name: string,
+    last_name: string,
 }
 
 export interface RespondLeaseRequest {
@@ -66,30 +66,30 @@ export interface RespondLeaseRequest {
 
 export interface LeaseBalance {
     user_lease_id: number,
-    next_billing_date: String,
+    next_billing_date: string,
     amount: number
 }
 
 export interface PaymentRequest {
-    user_lease_id: number,
-    payment_method: number,
+    user_lease_id: string,
+    payment_method: string,
     amount : number,
-    ref_no : String,
-    proof_of_payment: String[]
+    ref_no : string,
+    proof_of_payment: string[]
 }
 
 export interface PaymentMethod {
     id: number,
-    name: String
+    name: string
 }
 
 export interface PresignResponse {
-    path: String,
-    presign_url: String
+    path: string,
+    presign_url: string
 }
 
 export interface UserLease {
-    id: number,
+    uuid: string,
     lease_id: number,
-    name: String
+    name: string
 }

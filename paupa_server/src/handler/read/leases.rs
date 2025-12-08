@@ -68,7 +68,7 @@ pub async fn get_leases(State(state) : State<Arc<AppState>>, cookie: Cookies) ->
         for img in images {
             //obtain presign url
             let req = state.op
-                .presign_read(img.s3_id.unwrap().as_str(), Duration::from_secs(300)).await;
+                .presign_read(img.s3_id.as_str(), Duration::from_secs(300)).await;
             
             if req.is_err() {
                 println!("Error generating presign url");
@@ -142,7 +142,7 @@ pub async fn get_lease(
     for img in images {
         //obtain presign url
         let req = state.op
-            .presign_read(img.s3_id.unwrap().as_str(), Duration::from_secs(300)).await;
+            .presign_read(img.s3_id.as_str(), Duration::from_secs(300)).await;
         
         if req.is_err() {
             println!("Error generating presign url");

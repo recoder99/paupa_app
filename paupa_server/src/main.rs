@@ -105,6 +105,8 @@ async fn main() {
         .route("/requestlease", post(handler::create::create_lease_request))
         .route("/getpaymentmethod", get(handler::read::get_payment_methods))
         .route("/requestpayment", post(handler::create::create_payment_request))
+        .route("/updatebills", post(handler::update::update_bills))
+        .route("/getpaymentrequest", get(handler::read::get_payment_request))
         .route_layer(axum::middleware::from_fn_with_state(appstate.clone(), middleware::authentication::session::verify))
         .route("/register", get(invalid_get).post(handler::authentication::register))
         .route("/csrfcheck", get(csrf_token_check))

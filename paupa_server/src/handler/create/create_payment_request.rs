@@ -14,11 +14,36 @@ pub async fn create_payment_request(
     Json(request) : Json<PaymentRequest>
 ) -> http::StatusCode {
 
+    let pmethod_id_query = sqlx::query!(
+        "
+        SELECT id, name FROM payment_method WHERE name=$1;
+        ", request.payment_method
+    ).fetch_one(&state.db_pool).await;
+
+    if pmethod_id_query.is_err(){
+        println!("Error fetching payment method: {}", pmethod_id_query.unwrap_err());
+        return http::StatusCode::INTERNAL_SERVER_ERROR;
+    }
+
+    let pmethod_id = pmethod_id_query.unwrap().id;
+
+    let user_lease_id_query = sqlx::query!(
+        "
+        SELECT id FROM user_leases WHERE uuid=$1
+        ", request.user_lease_id
+    ).fetch_one(&state.db_pool).await;
+
+    if user_lease_id_query.is_err() {
+        println!("Error fetching payment method: {}", user_lease_id_query.unwrap_err());
+        return http::StatusCode::INTERNAL_SERVER_ERROR;
+    }
+
+    let user_lease_id = user_lease_id_query.unwrap();
     let payment_request_query = sqlx::query!(
         "
-        INSERT INTO payments (amount, method, user_lease_id)
-        VALUES ($1, $2, $3) RETURNING id
-        ", request.amount, request.payment_method, request.user_lease_id
+        INSERT INTO payments (amount, method, user_lease_id, ref_no)
+        VALUES ($1, $2, $3, $4) RETURNING id
+        ", request.amount, pmethod_id,user_lease_id.id, request.ref_no
     ).fetch_one(&state.db_pool).await;
 
     if payment_request_query.is_err() {

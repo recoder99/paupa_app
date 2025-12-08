@@ -14,9 +14,6 @@ pub async fn create_image_upload(
 
     for metadata in img_metadata {
         //verify metadata
-
-
-
         
         //create new presign url
         let uuid = Uuid::new_v4();

@@ -47,7 +47,7 @@ pub async fn post_leases(db_pool : &Pool<Postgres>, leases : LeasePostRequest) -
             return Err(leases_img_query.err().unwrap());
         }
 
-        presign_id_list.push(presign_id.s3_id.unwrap());
+        presign_id_list.push(presign_id.s3_id);
     }
 
     Ok(presign_id_list)

@@ -17,6 +17,7 @@ import { Route as LeaseIndexRouteImport } from './routes/lease/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as LeaseLeaseidRouteImport } from './routes/lease/$leaseid'
 import { Route as AdminRequestRouteImport } from './routes/admin/request'
+import { Route as AdminPaymentsRouteImport } from './routes/admin/payments'
 import { Route as AdminLeasesRouteImport } from './routes/admin/leases'
 
 const RegisterRoute = RegisterRouteImport.update({
@@ -59,6 +60,11 @@ const AdminRequestRoute = AdminRequestRouteImport.update({
   path: '/admin/request',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/admin/payments',
+  path: '/admin/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLeasesRoute = AdminLeasesRouteImport.update({
   id: '/admin/leases',
   path: '/admin/leases',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
   '/admin/leases': typeof AdminLeasesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/request': typeof AdminRequestRoute
   '/lease/$leaseid': typeof LeaseLeaseidRoute
   '/admin': typeof AdminIndexRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
   '/admin/leases': typeof AdminLeasesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/request': typeof AdminRequestRoute
   '/lease/$leaseid': typeof LeaseLeaseidRoute
   '/admin': typeof AdminIndexRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/register': typeof RegisterRoute
   '/admin/leases': typeof AdminLeasesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/request': typeof AdminRequestRoute
   '/lease/$leaseid': typeof LeaseLeaseidRoute
   '/admin/': typeof AdminIndexRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/register'
     | '/admin/leases'
+    | '/admin/payments'
     | '/admin/request'
     | '/lease/$leaseid'
     | '/admin'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/register'
     | '/admin/leases'
+    | '/admin/payments'
     | '/admin/request'
     | '/lease/$leaseid'
     | '/admin'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/register'
     | '/admin/leases'
+    | '/admin/payments'
     | '/admin/request'
     | '/lease/$leaseid'
     | '/admin/'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   RegisterRoute: typeof RegisterRoute
   AdminLeasesRoute: typeof AdminLeasesRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminRequestRoute: typeof AdminRequestRoute
   LeaseLeaseidRoute: typeof LeaseLeaseidRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRequestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/admin/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/leases': {
       id: '/admin/leases'
       path: '/admin/leases'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   RegisterRoute: RegisterRoute,
   AdminLeasesRoute: AdminLeasesRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
   AdminRequestRoute: AdminRequestRoute,
   LeaseLeaseidRoute: LeaseLeaseidRoute,
   AdminIndexRoute: AdminIndexRoute,

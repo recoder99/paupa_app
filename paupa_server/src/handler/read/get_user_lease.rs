@@ -11,7 +11,7 @@ pub async fn get_user_lease(
     let user_lease_query = sqlx::query!(
         "
         SELECT
-        user_leases.id, user_leases.leases_id, 
+        user_leases.uuid, user_leases.leases_id, 
         user_leases.user_id, leases.name
         FROM user_leases 
         INNER JOIN leases ON user_leases.leases_id = leases.id
@@ -31,7 +31,7 @@ pub async fn get_user_lease(
     for user_lease in user_leases {
         user_leases_vec.push({
             UserLease {
-                id: user_lease.id,
+                uuid: user_lease.uuid,
                 lease_id: user_lease.leases_id,
                 name: user_lease.name
             }

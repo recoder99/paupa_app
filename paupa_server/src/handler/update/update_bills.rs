@@ -8,7 +8,7 @@ use rust_decimal::Decimal;
 
 use crate::AppState;
 
-async fn update_bills(
+pub async fn update_bills(
     State(state) : State<Arc<AppState>>
 ) {
     let recent_bill_req = sqlx::query!(

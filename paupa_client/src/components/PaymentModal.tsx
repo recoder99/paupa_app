@@ -39,13 +39,13 @@ export default function PaymentModal(props : PaymentModalProps) {
 
     const userLeases = userLeasesQuery.data.map(
         (userLease, index) => (
-            <option key={index} value={userLease.id}>{userLease.id} {userLease.name}</option>
+            <option key={index} value={userLease.uuid}>{userLease.name}</option>
         )
     )
     
     const paymentMethod = paymentMethodQuery.data.map(
         (method, index) => (
-            <option key={index}  value={method.id}> {method.id} {method.name}</option>
+            <option key={index}  value={method.name}>{method.name}</option>
         )
     );
 
@@ -74,23 +74,23 @@ export default function PaymentModal(props : PaymentModalProps) {
     });
 
     interface PaymentRequestForm {
-        user_lease_id: number,
-        payment_method: number,
+        user_lease_id: string,
+        payment_method: string,
         amount : number,
-        ref_no : String
+        ref_no : string
     }
 
     const paymentForm = useForm<PaymentRequestForm>({
         initialValues: {
-            user_lease_id: 0,
+            user_lease_id: '',
             amount: 0,
-            payment_method: 0,
+            payment_method: '',
             ref_no: '',
         },
         validate: {
-            user_lease_id: (value) => value == 0 ? "Select lease id" : null,
+            user_lease_id: (value) => value == '' ? "Select lease" : null,
             amount: isNotEmpty(),
-            payment_method: (value) => value == 0 ? "Select lease id" : null,
+            payment_method: (value) => value == '' ? "Select payment method" : null,
             ref_no: isNotEmpty()
         },
     })
@@ -132,7 +132,7 @@ export default function PaymentModal(props : PaymentModalProps) {
             }
         }
 
-        let paths : String[] = []
+        let paths : string[] = []
         presign_urls.map((value) => paths.push(value.path));
 
         //finally, fetches the whole payment request to the database
@@ -144,8 +144,8 @@ export default function PaymentModal(props : PaymentModalProps) {
             proof_of_payment: paths
         }
 
-
         paymentRequestMutation.mutate(payment_request);
+
     }
     
     return (
@@ -160,7 +160,7 @@ export default function PaymentModal(props : PaymentModalProps) {
                     key={paymentForm.key('user_lease_id')}
                     {... paymentForm.getInputProps('user_lease_id')}
                     >
-                        <option value={0}>-----</option>
+                        <option value="">-----</option>
                         {userLeases}
                     </NativeSelect>
                     
@@ -169,7 +169,7 @@ export default function PaymentModal(props : PaymentModalProps) {
                     key={paymentForm.key('payment_method')}
                     {... paymentForm.getInputProps('payment_method')}
                     >
-                        <option value={0}>-----</option>
+                        <option value={""}>-----</option>
                         {paymentMethod}
                     </NativeSelect>
 

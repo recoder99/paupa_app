@@ -114,11 +114,19 @@ pub struct LeaseBalance {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PaymentRequest {
-    pub user_lease_id: i64,
-    pub payment_method: i64,
+    pub user_lease_id: Uuid,
+    pub payment_method: String,
     pub amount : BigDecimal,
     pub ref_no : String,
     pub proof_of_payment: Vec<String>
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct PaymentRequestInfo {
+    pub user_uuid : Uuid,
+    pub payment_request: PaymentRequest,
+    pub is_verified : bool,
+    pub is_settled : bool,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -135,7 +143,7 @@ pub struct PaymentMethod {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct UserLease {
-    pub id: i64,
+    pub uuid: Uuid,
     pub lease_id: i64,
     pub name: String
 }
