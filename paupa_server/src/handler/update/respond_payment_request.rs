@@ -38,45 +38,61 @@ pub async fn respond_payment_request(
             return http::StatusCode::INTERNAL_SERVER_ERROR;
         }
     }
-    // request all bills from the specific user lease
 
-    let bill_query = sqlx::query!(
-        "SELECT id, user_leases_id, amount, is_settled, next_billing_period
-        FROM lease_bills WHERE user_leases_id = $1 AND is_settled = false
-        ORDER BY id ASC",
-        payment.user_lease_id
+    let accept_payment_query = sqlx::query!(
+        "
+        UPDATE payments
+        SET status = 2
+        WHERE id =  $1
+        ", payload.payment_id
+    ).execute(&state.db_pool).await;
+
+    if accept_payment_query.is_err() {
+        println!("Error rejecting payment from the database: {}", accept_payment_query.unwrap_err());
+        return http::StatusCode::INTERNAL_SERVER_ERROR;
+    }
+    //subtract payment from specific user lease balance
+
+    let settle_payment_query = sqlx::query!(
+        "
+        SELECT balance FROM user_leases WHERE id = $1
+        ", payment.user_lease_id
     ).fetch_one(&state.db_pool).await;
 
-    if bill_query.is_err() {
-        println!("Error obtaining bills from the database: {}", bill_query.unwrap_err());
+    if settle_payment_query.is_err() {
+        println!("Error obtaining balance with user_lease_id: {} from the database: {}", payment.user_lease_id, settle_payment_query.unwrap_err());
         return http::StatusCode::INTERNAL_SERVER_ERROR;
     }
 
-    //settle bill against payments
-    let bill = bill_query.unwrap();
+    let diff = settle_payment_query.unwrap().balance - payment.amount;
 
-    let diff = bill.amount - payment.amount;
+    if diff <= BigDecimal::zero() {
+        let settle_bill_query = sqlx::query!(
+            "
+            UPDATE lease_bills
+            SET is_settled = true 
+            WHERE is_settled = false
+            AND user_leases_id = $1
+            ", payment.user_lease_id).execute(&state.db_pool).await;
 
-    if diff < BigDecimal::zero() { //if the payment is more than the bill amount
-        
-    } else if diff > BigDecimal::zero() { // if the payment less than the bill amount
-
+        if settle_bill_query.is_err() {
+            println!("Error settling bills: {}", settle_bill_query.unwrap_err());
+            return http::StatusCode::INTERNAL_SERVER_ERROR;
+        }
     }
 
-    //settle the old bill
-    let settle_bill_query = sqlx::query!(
+    let subtract_balance = sqlx::query!(
         "
-        UPDATE lease_bills
-        SET is_settled = true
-        WHERE id = $1
-        ", bill.id
+        UPDATE user_leases
+        SET balance = $1
+        WHERE id = $2
+        ",diff, payment.user_lease_id
     ).execute(&state.db_pool).await;
 
-    if settle_bill_query.is_err() {
-        println!("Error settling bills from the database: {}", settle_bill_query.unwrap_err());
+    if subtract_balance.is_err() {
+        println!("Error subtracting balance: {}", subtract_balance.unwrap_err());
         return http::StatusCode::INTERNAL_SERVER_ERROR;
     }
 
     return http::StatusCode::OK;
-
 }

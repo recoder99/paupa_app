@@ -3,6 +3,7 @@ use axum::{Extension, Json, extract::State, http};
 use axum_macros::debug_handler;
 use bigdecimal::ToPrimitive;
 use chrono::Months;
+use opendal::Execute;
 use serde::{Deserialize, Serialize};
 use crate::{AppState, middleware::authentication::session::CurrentUser};
 use crate::structs::RespondLeaseRequest;
@@ -84,6 +85,8 @@ pub async fn respond_lease_request(
         return http::StatusCode::INTERNAL_SERVER_ERROR;
     }
 
+    //Creates new bill
+
     let user_lease_id = create_user_lease.unwrap().id;
     let next_billing_period_new = user_lease_request_res.lease_start.checked_add_months(Months::new(1));
 
@@ -97,6 +100,20 @@ pub async fn respond_lease_request(
 
     if create_new_bill.is_err() {
         println!("Error creating bill: {}", create_new_bill.unwrap_err());
+        return http::StatusCode::INTERNAL_SERVER_ERROR;
+    }
+
+    //Adds the newly created bill to user lease balance
+    let balance_query = sqlx::query!(
+        "
+        UPDATE user_leases
+        SET balance = $1
+        WHERE id = $2;
+        ", user_lease_request_res.price, user_lease_id
+    ).execute(&state.db_pool).await;
+
+    if balance_query.is_err() {
+        println!("Error adding user balance: {}", balance_query.unwrap_err());
         return http::StatusCode::INTERNAL_SERVER_ERROR;
     }
     
