@@ -91,6 +91,7 @@ async fn main() {
 
     // build our application with a single router
     let app = Router::new()
+        .route("/respondpayment", post(handler::update::respond_payment_request))
         .route("/getbalance", get(handler::read::get_balance))
         .route("/getuserinfo", get(handler::read::get_user_info))
         .route("/getuserlease", get(handler::read::get_user_lease))
@@ -112,7 +113,6 @@ async fn main() {
         .route("/csrfcheck", get(csrf_token_check))
         // .route("/csrf", get(csrf_token_request))
         .route("/login", post(handler::authentication::login))
-        .route("/test", post(json_test))
         .route("/paramtest", get(handler::read::param_test))
         
         .with_state(appstate)
@@ -143,22 +143,4 @@ async fn csrf_token_check(State(state) : State<Arc<AppState>>, cookie: Cookies) 
     }
 
     "csrf valid"
-}
-
-
-async fn json_test(Json(payload) : Json<Value>) {
-    let string_payload = payload.to_string();
-
-    let parsed_json : Result<Request<CreateUser>, serde_json::Error> = serde_json::from_value(payload);
-
-    if parsed_json.is_err() {
-        println!("invalid json");
-    }
-
-    let res = parsed_json.unwrap();
-    
-    println!("username: {} password: {} csrf: {}", 
-        res.payload.user_info.username, 
-        res.payload.user_info.password,
-        res.csrf_token);
 }

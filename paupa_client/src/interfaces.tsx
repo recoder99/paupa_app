@@ -64,6 +64,11 @@ export interface RespondLeaseRequest {
     is_accept : boolean,
 }
 
+export interface RespondPaymentRequest {
+    payment_id : number,
+    is_accept : boolean,
+}
+
 export interface LeaseBalance {
     user_lease_id: number,
     next_billing_date: string,
@@ -71,11 +76,18 @@ export interface LeaseBalance {
 }
 
 export interface PaymentRequest {
+    payment_id : number,
     user_lease_id: string,
     payment_method: string,
     amount : number,
     ref_no : string,
     proof_of_payment: string[]
+}
+
+export interface PaymentRequestItem {
+    user_uuid: string,
+    payment_request: PaymentRequest,
+    status: string
 }
 
 export interface PaymentMethod {

@@ -57,6 +57,7 @@ pub async fn get_payment_request(
         }
 
         let payment_request = PaymentRequest {
+            payment_id: payment.id,
             user_lease_id: payment.uuid,
             payment_method: payment.payment_method,
             amount: payment.amount,

@@ -137,6 +137,7 @@ export default function PaymentModal(props : PaymentModalProps) {
 
         //finally, fetches the whole payment request to the database
         let payment_request : PaymentRequest = {
+            payment_id: 0,
             user_lease_id: value.user_lease_id,
             payment_method: value.payment_method,
             amount: value.amount,

@@ -120,6 +120,7 @@ pub struct LeaseBalance {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PaymentRequest {
+    pub payment_id : i64,
     pub user_lease_id: Uuid,
     pub payment_method: String,
     pub amount : BigDecimal,

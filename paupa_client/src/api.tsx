@@ -1,4 +1,4 @@
-import type { ImageMetadata, LeaseBalance, LeaseQuery, LeaseRequest, PaymentMethod, PaymentRequest, PresignResponse, RespondLeaseRequest, User, UserInfo, UserInfoLimited, UserLease, UserLeaseRequest } from "./interfaces";
+import type { ImageMetadata, LeaseBalance, LeaseQuery, LeaseRequest, PaymentMethod, PaymentRequest, PaymentRequestItem, PresignResponse, RespondLeaseRequest, RespondPaymentRequest, User, UserInfo, UserInfoLimited, UserLease, UserLeaseRequest } from "./interfaces";
 
 export async function extractUserInfo() : Promise<UserInfo>{
     const data = await fetch(`${import.meta.env.VITE_API_URL}/getuserinfo`, {
@@ -177,6 +177,38 @@ export async function postPayment(form : PaymentRequest) {
     });
 
     if (!data.ok) throw new Error("Cannot post payment request to database");
+
+    return;
+}
+
+export async function getPaymentRequest() : Promise<PaymentRequestItem[]>
+{
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/getpaymentrequest`, {
+        method: 'GET',
+        credentials: 'include'
+    });
+
+    if (!data.ok) {
+        throw new Error(`cannot obtain user_leases: ${data.status}`);
+    }
+
+    return await data.json();
+}
+
+export async function respondPaymentRequest(response : RespondPaymentRequest)
+{
+    const data = await fetch(`${import.meta.env.VITE_API_URL}/respondpayment`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(response),
+    });
+
+    if (!data.ok) {
+        throw new Error(`cannot send payment response to server: ${data.status}`);
+    }
 
     return;
 }

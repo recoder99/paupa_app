@@ -62,7 +62,7 @@ pub async fn update_bills(
 
         let lease = lease_req.unwrap();
 
-            //if bill is not settled, it should be added to the new bill
+        //if bill is not settled, it should be added to the new bill
         if !bill.is_settled {
             new_amount += bill.amount;
         }

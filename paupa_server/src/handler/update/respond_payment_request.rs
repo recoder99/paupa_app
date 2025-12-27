@@ -12,7 +12,7 @@ pub async fn respond_payment_request(
     //request payment request info 
     let payment_query = sqlx::query!(
         "
-        SELECT id, amount, method, status, user_lease_id FROM payments
+        SELECT id, amount, method, status, user_lease_id, ref_no FROM payments
         WHERE id = $1
         ", payload.payment_id
     ).fetch_one(&state.db_pool).await;

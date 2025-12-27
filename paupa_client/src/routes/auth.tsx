@@ -47,7 +47,10 @@ function Auth() {
 
         if (userInfo.role == "Administrator") {
           navigate({to: '/admin', replace: true});
+          return;
         }
+        
+        navigate({to: '/', replace: true});
       }
     })
 
