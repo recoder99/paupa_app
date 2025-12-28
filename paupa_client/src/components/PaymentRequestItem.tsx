@@ -22,7 +22,7 @@ export function PaymentRequestItem(props : RequestItemProps) {
     const respondPaymentRequestMutation = useMutation({
         mutationFn: respondPaymentRequest,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['userLeaseRequest']});
+            queryClient.invalidateQueries({ queryKey: ['paymentRequest']});
         }
     })
 

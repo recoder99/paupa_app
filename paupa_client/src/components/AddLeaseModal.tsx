@@ -2,11 +2,14 @@ import { Carousel } from "@mantine/carousel";
 import { Modal, Stack, TextInput, Image, Text, NumberInput, Textarea, Group, Button, CloseButton } from "@mantine/core";
 import { Dropzone, IMAGE_MIME_TYPE, type FileWithPath } from "@mantine/dropzone";
 import { useForm, hasLength } from "@mantine/form";
-import { useState } from "react";
-import type { ImageMetadata, Lease } from "../interfaces";
+import { useState, type Ref } from "react";
+import type { ImageMetadata, Lease} from "../interfaces";
 import {email, z} from 'zod/v4'
 import { zod4Resolver } from 'mantine-form-zod-resolver';
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
+import { LatLng, type LatLngExpression, type Map } from "leaflet";
+import MapPointer from "./MapPointer";
 
 export interface AddLeaseModalProps {
     isOpened : boolean,
@@ -21,6 +24,7 @@ export interface PostLease {
 
 export default function AddLeaseModal(props : AddLeaseModalProps) {
     const [files, setFiles] = useState<FileWithPath[]>([]);
+    const [markerPosition, setMarkerPosition] = useState<LatLngExpression>();
     
     const addFiles = (newFiles : FileWithPath[]) => {
         const updatedFiles = files.concat(newFiles);
@@ -79,6 +83,7 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
           });
         });
 
+        
         const resultRes : PostLease = {
           lease: {
             id: 0,
@@ -154,6 +159,9 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
                 key={leaseForm.key('description')}
                 {... leaseForm.getInputProps('description')}
               />
+              <Text>Location</Text>
+              <MapPointer OnMoveMap={setMarkerPosition}/>
+              <Text>Lease Pictures</Text>
               <Dropzone
                 onDrop={addFiles}
                 onReject={(files) => console.log('rejected files', files)}

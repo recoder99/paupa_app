@@ -154,3 +154,9 @@ pub struct UserLease {
     pub name: String
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+pub struct MapLocation {
+    long: f32,
+    lat: f32
+}
+
