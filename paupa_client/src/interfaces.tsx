@@ -29,6 +29,7 @@ export interface Lease {
     id: number,
     name: string,
     price : number,
+    location: MapLocation,
     description: string,
 }
 
@@ -104,4 +105,9 @@ export interface UserLease {
     uuid: string,
     lease_id: number,
     name: string
+}
+
+export interface MapLocation {
+    lat: number,
+    lng: number,
 }

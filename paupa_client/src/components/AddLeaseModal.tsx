@@ -3,7 +3,7 @@ import { Modal, Stack, TextInput, Image, Text, NumberInput, Textarea, Group, But
 import { Dropzone, IMAGE_MIME_TYPE, type FileWithPath } from "@mantine/dropzone";
 import { useForm, hasLength } from "@mantine/form";
 import { useState, type Ref } from "react";
-import type { ImageMetadata, Lease} from "../interfaces";
+import type { ImageMetadata, Lease, MapLocation} from "../interfaces";
 import {email, z} from 'zod/v4'
 import { zod4Resolver } from 'mantine-form-zod-resolver';
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,8 +24,8 @@ export interface PostLease {
 
 export default function AddLeaseModal(props : AddLeaseModalProps) {
     const [files, setFiles] = useState<FileWithPath[]>([]);
-    const [markerPosition, setMarkerPosition] = useState<LatLngExpression>();
-    
+    const [markerPosition, setMarkerPosition] = useState<LatLng>(new LatLng(0, 0));
+
     const addFiles = (newFiles : FileWithPath[]) => {
         const updatedFiles = files.concat(newFiles);
         setFiles(updatedFiles);
@@ -83,12 +83,17 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
           });
         });
 
+        const newMapLoc : MapLocation = {
+          lng: markerPosition?.lng,
+          lat: markerPosition?.lat
+        }
         
         const resultRes : PostLease = {
           lease: {
             id: 0,
             name: value.name,
             description: value.description,
+            location: newMapLoc,
             price: value.price
           },
           images: newImages
@@ -125,11 +130,11 @@ export default function AddLeaseModal(props : AddLeaseModalProps) {
 
     const formMutation = useMutation({
       mutationFn: submitLease,
-      onSuccess: () => {
+      onSuccess: async () => {
         
         setFiles([]);
         props.ModalCloseFn();
-        queryClient.invalidateQueries({queryKey: ['leaseList']});
+        await queryClient.invalidateQueries({queryKey: ['leaseList']});
       }
     });
 

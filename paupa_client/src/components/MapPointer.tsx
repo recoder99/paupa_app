@@ -3,18 +3,18 @@ import { useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
 
 interface MapPointerSubcomponentProps {
-    OnMoveMap : (position : LatLngExpression) => void
+    OnMoveMap : (position : LatLng) => void
 }
 
 interface MapPointerProps {
-    OnMoveMap : (position : LatLngExpression) => void
+    OnMoveMap : (position : LatLng) => void
 }
 
 export default function MapPointer(props : MapPointerProps)
 {
-    const [markerPosition, setMarkerPosition] = useState<LatLngExpression>([51.505, -0.09]);
-
-    const updateValues = (position : LatLngExpression) => {
+    const [markerPosition, setMarkerPosition] = useState<LatLng>(new LatLng(51.505, -0.09));
+    
+    const updateValues = (position : LatLng) => {
         setMarkerPosition(position);
         props.OnMoveMap(position);
     }
@@ -41,7 +41,9 @@ function MapPointerSubcomponent(props : MapPointerSubcomponentProps)
   const map = useMapEvents({
     move: () => {
         props.OnMoveMap(map.getCenter());
-        const test = new LatLng(-5, 0);
+    },
+    load: () => {
+      props.OnMoveMap(map.getCenter());
     }
   });
 

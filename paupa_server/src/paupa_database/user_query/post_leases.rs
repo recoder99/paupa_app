@@ -7,9 +7,13 @@ pub async fn post_leases(db_pool : &Pool<Postgres>, leases : LeasePostRequest) -
     
     let insert_lease_query = sqlx::query!(
         "
-        INSERT INTO leases (name, price, description)
-        VALUES ($1, $2, $3) RETURNING id
-        ", leases.lease.name, leases.lease.price, leases.lease.description
+        INSERT INTO leases (name, price, description, lng, lat)
+        VALUES ($1, $2, $3, $4, $5) RETURNING id
+        ", leases.lease.name, 
+        leases.lease.price, 
+        leases.lease.description, 
+        leases.lease.location.lng,
+        leases.lease.location.lat
     ).fetch_one(db_pool).await;
 
     if insert_lease_query.is_err() {

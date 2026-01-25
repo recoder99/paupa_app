@@ -19,8 +19,8 @@ export function RequestItem(props : RequestItemProps) {
 
     const leaseRespond = useMutation({
         mutationFn: postResponseLeaseRequest,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['userLeaseRequest']});
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['userLeaseRequest']});
         }
     })
 

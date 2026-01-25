@@ -5,11 +5,11 @@ import { useQuery } from "@tanstack/react-query";
 import { getLease } from "../api";
 
 export default interface LeaseCardProps {
-    lease_id : Number
+    lease_id : number
 }
 export function LeaseCard(props : LeaseCardProps) {
   let {data, isError} = useQuery({
-    queryKey: ['lease', {id: props.lease_id}],
+    queryKey: ['lease', {id: props.lease_id + 1}],
     queryFn: () => getLease(props.lease_id)
   });
 

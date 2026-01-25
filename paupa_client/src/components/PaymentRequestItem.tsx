@@ -21,8 +21,8 @@ export function PaymentRequestItem(props : RequestItemProps) {
 
     const respondPaymentRequestMutation = useMutation({
         mutationFn: respondPaymentRequest,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['paymentRequest']});
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['paymentRequest']});
         }
     })
 

@@ -23,6 +23,7 @@ pub struct Leases {
     pub id : Number,
     pub name : String,
     pub price : BigDecimal,
+    pub location : MapLocation,
     pub description : String,
 }
 
@@ -156,7 +157,7 @@ pub struct UserLease {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MapLocation {
-    long: f32,
-    lat: f32
+    pub lng: f32,
+    pub lat: f32
 }
 

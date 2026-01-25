@@ -80,8 +80,8 @@ export interface FileRoutesByFullPath {
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/request': typeof AdminRequestRoute
   '/lease/$leaseid': typeof LeaseLeaseidRoute
-  '/admin': typeof AdminIndexRoute
-  '/lease': typeof LeaseIndexRoute
+  '/admin/': typeof AdminIndexRoute
+  '/lease/': typeof LeaseIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -119,8 +119,8 @@ export interface FileRouteTypes {
     | '/admin/payments'
     | '/admin/request'
     | '/lease/$leaseid'
-    | '/admin'
-    | '/lease'
+    | '/admin/'
+    | '/lease/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -193,14 +193,14 @@ declare module '@tanstack/react-router' {
     '/lease/': {
       id: '/lease/'
       path: '/lease'
-      fullPath: '/lease'
+      fullPath: '/lease/'
       preLoaderRoute: typeof LeaseIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
       id: '/admin/'
       path: '/admin'
-      fullPath: '/admin'
+      fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }

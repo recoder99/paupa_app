@@ -15,7 +15,7 @@ use tower_cookies::{
     cookie::Expiration
 };
 use crate::handler::read::get_lease_request;
-use crate::structs::{LeaseID, Leases, PersonalInformation, UserInfo};
+use crate::structs::{LeaseID, Leases, MapLocation, PersonalInformation, UserInfo};
 use crate::{
     AppState,
     CreateUser,
@@ -36,7 +36,7 @@ pub async fn get_leases(State(state) : State<Arc<AppState>>, cookie: Cookies) ->
     let empty : Vec<LeaseQuery> = Vec::new();
     let query = sqlx::query!(
         "
-        SELECT id, name, price, description FROM leases;
+        SELECT id, name, price, description, lng, lat FROM leases;
         "
     ).fetch_all(&state.db_pool).await;
 
@@ -80,11 +80,17 @@ pub async fn get_leases(State(state) : State<Arc<AppState>>, cookie: Cookies) ->
             img_urls.push(uri.to_string());
         }
 
+        let new_loc = MapLocation {
+            lat: lease.lat,
+            lng: lease.lng
+        };
+
         let new_lease_query = LeaseQuery {
             lease: Leases {
                 id: Into::into(lease.id),
                 name: lease.name,
                 description: lease.description,
+                location: new_loc,
                 price: lease.price,
             },
             img_url: img_urls
@@ -102,18 +108,24 @@ pub async fn get_lease(
     lease_id : Query<LeaseID>
     ) -> (http::StatusCode, Json<LeaseQuery>){
 
+    let empty_loc = MapLocation {
+        lat: 0.0,
+        lng: 0.0
+    };
+
     let empty = LeaseQuery {
         lease: Leases {
             id: Number::from_i128(0).expect(""),
             name: "".to_string(),
             price: BigDecimal::zero(),
+            location: empty_loc,
             description: "".to_string()
         },
         img_url: Vec::new()
     };
     
     let req = sqlx::query!(
-        "SELECT id, name, price, description
+        "SELECT id, name, price, description, lng, lat
         FROM leases
         WHERE id=$1;", lease_id.id
     ).fetch_one(&state.db_pool).await;
@@ -153,15 +165,23 @@ pub async fn get_lease(
         img_urls.push(uri.to_string());
     }
 
+    let new_loc = MapLocation {
+        lat: req_res.lat,
+        lng: req_res.lng
+    };
+
     let new_lease_query = LeaseQuery {
         lease: Leases {
             id: Into::into(req_res.id),
             name: req_res.name,
             description: req_res.description,
+            location: new_loc,
             price: req_res.price,
         },
         img_url: img_urls
     };
+
+    println!("print: {}", new_lease_query.lease.name);
 
     return (http::StatusCode::OK, Json(new_lease_query));
 }

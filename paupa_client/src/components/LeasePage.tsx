@@ -1,11 +1,13 @@
 import { Carousel } from "@mantine/carousel";
-import { Stack, Image, Button, Flex, Title, Text, Modal, TextInput, Textarea } from "@mantine/core";
+import { Stack, Image, Button, Flex, Title, Text, Modal, TextInput, Textarea, Center } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import type { LeaseQuery } from "../interfaces";
 import { useDisclosure } from "@mantine/hooks";
 import { DateTimePicker } from '@mantine/dates'
 import ModalLeaseRequest from "./ModalLeaseRequest";
 import { getLease } from "../api";
+import MapDisplay from "./MapDisplay";
+import { LatLng } from "leaflet";
 
 export interface LeasePageProps {
     leaseId : Number
@@ -61,6 +63,12 @@ export default function LeasePage(props : LeasePageProps)
                 {data.lease.description}
             </Text>
           </Stack>
+        </Stack>
+        <Stack>
+            <Title order={2}>Lease location</Title>
+            <Center>
+              <MapDisplay MapPosition={new LatLng(data.lease.location.lat, data.lease.location.lng)} />
+            </Center>
         </Stack>
         <ModalLeaseRequest isOpened={modalOpened} onClose={close} lease_id={data.lease.id}/>
       </>

@@ -1,13 +1,13 @@
 import { LeaseCard } from './LeaseCard';
 import { Card, Text, Image, Stack, Flex } from "@mantine/core";
 import { getLease, getLeaseList } from "../api";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export default function Leases() {
     const {data, isError} = useQuery({
-    queryKey: ['leaseList'], 
-    queryFn: getLeaseList});
-
+      queryKey: ['leaseList'],
+      gcTime: 10,
+      queryFn: getLeaseList});
     if (isError) {
       return (
         <>

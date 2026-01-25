@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import type { ImageMetadata, LeaseBalance, LeaseQuery, LeaseRequest, PaymentMethod, PaymentRequest, PaymentRequestItem, PresignResponse, RespondLeaseRequest, RespondPaymentRequest, User, UserInfo, UserInfoLimited, UserLease, UserLeaseRequest } from "./interfaces";
 
 export async function extractUserInfo() : Promise<UserInfo>{
@@ -27,7 +28,8 @@ export async function getLease(id : Number) : Promise<LeaseQuery> {
       return json_data;
 }
 
-export async function getLeaseList() : Promise<Number[]> {
+export async function getLeaseList() : Promise<number[]> {
+    // queryClient.invalidateQueries({queryKey: ['leaseList']});
     const data = await fetch(`${import.meta.env.VITE_API_URL}/getleaselist`, {
         method: 'GET',
         credentials: 'include'
