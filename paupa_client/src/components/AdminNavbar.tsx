@@ -25,24 +25,34 @@ export default function AdminNavbar(prop : AdminNavbarProp) {
             label="Home"
             leftSection={<IconHome2 size={16} stroke={1.5} />}
             active={prop.activePage == "Home"}
-            href="/admin"
+            onClick={() => navigate({
+              to: '/admin'
+            })}
           />
           <NavLink
             label="Leases"
             leftSection={< IconContract size={16} stroke={1.5}/>}
             active={prop.activePage == "Leases"}
-            href="/admin/leases"
+            onClick={() => navigate({
+              to: '/admin/leases'
+            })}
           />
           <NavLink
             label="Request"
             leftSection={<IconAlertHexagon size={16} stroke={1.5} />}
             active={prop.activePage == "Clients"}
-            href="/admin/request"
+            onClick={() => navigate({
+              to: '/admin/request'
+            })}
           />
           <NavLink
             label="Clients"
             leftSection={< IconUser size={16} stroke={1.5}/>}
             active={prop.activePage == "Clients"}
+            onClick={() => navigate({
+              to: '/admin'
+            })}
+
           />
           <NavLink
             label="Logout"

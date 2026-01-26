@@ -24,13 +24,13 @@ export default function UserNavbar(prop : AdminNavbarProp) {
             label="Home"
             leftSection={<IconHome2 size={16} stroke={1.5} />}
             active={prop.activePage == "Home"}
-            href="/"
+            onClick={() => {navigate({to: '/'})}}
           />
           <NavLink
             label="Leases"
             leftSection={< IconContract size={16} stroke={1.5}/>}
             active={prop.activePage == "Leases"}
-            href="/lease"
+            onClick={() => {navigate({to: '/lease'})}}
           />
           <NavLink
             label="Logout"

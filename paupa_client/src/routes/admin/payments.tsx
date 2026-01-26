@@ -1,8 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import MainAppShell from '../../components/MainAppShell'
 import { Accordion, AppShell, Button, Stack, Tabs } from '@mantine/core'
-import AddLeaseModal from '../../components/AddLeaseModal'
-import Leases from '../../components/Leases'
 import UserCard from '../../components/UserCard'
 import AdminNavbar from '../../components/AdminNavbar'
 import { IconCheck, IconExclamationCircle, IconX } from '@tabler/icons-react'

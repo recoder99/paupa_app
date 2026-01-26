@@ -6,7 +6,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 export default function Leases() {
     const {data, isError} = useQuery({
       queryKey: ['leaseList'],
-      gcTime: 10,
       queryFn: getLeaseList});
     if (isError) {
       return (
