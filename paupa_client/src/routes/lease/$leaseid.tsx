@@ -7,6 +7,7 @@ import AdminNavbar from '../../components/AdminNavbar';
 import { Carousel } from '@mantine/carousel';
 import LeasePage from '../../components/LeasePage';
 import { number } from 'zod';
+import UserNavbar from '../../components/UserNavbar';
 
 export const Route = createFileRoute('/lease/$leaseid')({
   component: RouteComponent,
@@ -24,7 +25,7 @@ function RouteComponent() {
 
       <AppShell.Navbar>
         <UserCard/>
-        <AdminNavbar activePage="Home" />
+        <UserNavbar activePage="Leases" />
       </AppShell.Navbar>
     </MainAppShell>
     </>

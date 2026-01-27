@@ -1,7 +1,6 @@
-import { Card, Flex, Stack, Title, Text, Group, Button, NumberFormatter, Modal } from "@mantine/core";
+import { Card, Flex, Stack, Title, Group, Button, NumberFormatter} from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { getBalance } from "../api";
-import { da } from "zod/v4/locales";
 import { useDisclosure } from "@mantine/hooks";
 import PaymentModal from "./PaymentModal";
 

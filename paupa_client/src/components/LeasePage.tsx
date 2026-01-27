@@ -1,9 +1,7 @@
 import { Carousel } from "@mantine/carousel";
-import { Stack, Image, Button, Flex, Title, Text, Modal, TextInput, Textarea, Center } from "@mantine/core";
+import { Stack, Image, Button, Flex, Title, Text, Center } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import type { LeaseQuery } from "../interfaces";
 import { useDisclosure } from "@mantine/hooks";
-import { DateTimePicker } from '@mantine/dates'
 import ModalLeaseRequest from "./ModalLeaseRequest";
 import { getLease } from "../api";
 import MapDisplay from "./MapDisplay";
@@ -39,7 +37,7 @@ export default function LeasePage(props : LeasePageProps)
     )
     
     return (
-      <>
+      <Stack mx={20}>
         <Stack my={20} gap='xl'>
           <Carousel
             withIndicators
@@ -71,7 +69,7 @@ export default function LeasePage(props : LeasePageProps)
             </Center>
         </Stack>
         <ModalLeaseRequest isOpened={modalOpened} onClose={close} lease_id={data.lease.id}/>
-      </>
+      </Stack>
 
     );
 }

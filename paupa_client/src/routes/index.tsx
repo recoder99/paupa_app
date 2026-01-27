@@ -41,7 +41,7 @@ function About() {
       <>
       <MainAppShell hasNavbar={true}>
         <AppShell.Main>
-          <Stack gap='lg'>
+          <Stack gap='lg' mx={30}>
             {/* <Title>Welcome</Title> */}
             <BalanceCard />
             <Stack>

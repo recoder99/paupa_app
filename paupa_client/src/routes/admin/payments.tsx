@@ -89,7 +89,7 @@ function RouteComponent() {
   
         <AppShell.Navbar>
           <UserCard/>
-          <AdminNavbar activePage="Leases" />
+          <AdminNavbar activePage="Payments" />
         </AppShell.Navbar>
       </MainAppShell>
   )

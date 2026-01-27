@@ -15,7 +15,6 @@ export const Route = createFileRoute('/admin/leases')({
 
 function RouteComponent() {
   const [modalOpened, { open, close }] = useDisclosure();
-  const [leaseList, setLeaseList] = useState<LeaseQuery[]>();
 
   return (
     <MainAppShell hasNavbar={true}>
