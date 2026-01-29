@@ -13,5 +13,6 @@ CREATE TABLE IF NOT EXISTS user_lease_request (
     leases_id BIGINT REFERENCES leases(id) NOT NULL,
     lease_start DATE NOT NULL,
     request_message TEXT NOT NULL,
-    status_id INTEGER REFERENCES user_lease_request_status(id) DEFAULT 1 NOT NULL
+    status_id INTEGER REFERENCES user_lease_request_status(id) DEFAULT 1 NOT NULL,
+    creation_date TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

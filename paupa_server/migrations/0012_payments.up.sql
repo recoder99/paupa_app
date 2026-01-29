@@ -15,5 +15,7 @@ CREATE TABLE IF NOT EXISTS payments (
     amount  DECIMAL(12, 2) NOT NULL,
     method BIGINT REFERENCES payment_method(id) NOT NULL,
     status INTEGER REFERENCES payment_status(id) DEFAULT 1 NOT NULL,
-    user_lease_id BIGINT REFERENCES user_leases(id) NOT NULL
+    user_lease_id BIGINT REFERENCES user_leases(id) NOT NULL,
+    creation_date TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_date TIMESTAMPTZ
 );

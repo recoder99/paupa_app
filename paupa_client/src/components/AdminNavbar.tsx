@@ -63,7 +63,8 @@ export default function AdminNavbar(prop : AdminNavbarProp) {
           />
           <NavLink
             label="Logout"
-            leftSection={<IconLogout size={16} stroke={1.5}/>}
+            c='red'
+            leftSection={<IconLogout size={16} stroke={1.5} color="red"/>}
             onClick={() => logoutMutation.mutate()}
           />
         </Stack>

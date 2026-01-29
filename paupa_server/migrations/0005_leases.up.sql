@@ -5,5 +5,6 @@ CREATE TABLE IF NOT EXISTS leases (
     price DECIMAL(12,2) NOT NULL,
     description TEXT NOT NULL,
     lng REAL NOT NULL,
-    lat REAL NOT NULL
+    lat REAL NOT NULL,
+    creation_date TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

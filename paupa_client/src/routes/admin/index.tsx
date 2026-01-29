@@ -13,7 +13,7 @@ function RouteComponent() {
     <>
     <MainAppShell hasNavbar={true}>
       <AppShell.Main>
-        <Title>Admin</Title>        
+        <Title>Activity Log</Title>        
       </AppShell.Main>
 
       <AppShell.Navbar>
