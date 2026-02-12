@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import MainAppShell from '../../components/MainAppShell';
-import { AppShell, Title } from '@mantine/core';
+import { AppShell, Stack, Title } from '@mantine/core';
 import UserCard from '../../components/UserCard';
 import AdminNavbar from '../../components/AdminNavbar';
 import UserNavbar from '../../components/UserNavbar';
@@ -15,10 +15,12 @@ function RouteComponent() {
     <>
     <MainAppShell hasNavbar={true}>
       <AppShell.Main>
-        <Title >Available Leases</Title>
-        <Leases />       
+        <Stack mx={20}>
+          <Title >Available Leases</Title>
+          <Leases />       
+        </Stack>
       </AppShell.Main>
-
+      
       <AppShell.Navbar>
         <UserCard/>
         <UserNavbar activePage="Leases"/>

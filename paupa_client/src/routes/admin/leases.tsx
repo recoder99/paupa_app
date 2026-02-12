@@ -19,10 +19,12 @@ function RouteComponent() {
   return (
     <MainAppShell hasNavbar={true}>
       <AppShell.Main>
-        <Button fullWidth onClick={open}>Add Lease</Button>
-        <Stack>
-          <AddLeaseModal isOpened={modalOpened} ModalCloseFn={close} refetch={() => {}}/>
-          <Leases />
+        <Stack mx={20}>
+          <Button fullWidth onClick={open}>Add Lease</Button>
+          <Stack>
+            <AddLeaseModal isOpened={modalOpened} ModalCloseFn={close} refetch={() => {}}/>
+            <Leases />
+          </Stack>
         </Stack>
       </AppShell.Main>
 
